@@ -11,15 +11,18 @@ android {
         minSdk 24
         targetSdk 36
         // Raise versionCode by 1 every time you upload a new build to Google Play.
-        versionCode 5
-        versionName '1.1.0'
+        versionCode 6
+        versionName '1.1.1'
 
-        // ---- Google AdMob IDs ----------------------------------------------------
-        // These are Google's official TEST ids (they show "Test Ad"). Replace all three
-        // with your own ids from admob.google.com before releasing to the public.
-        manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
-        resValue 'string', 'admob_rewarded_id', 'ca-app-pub-3940256099942544/5224354917'
-        resValue 'string', 'admob_interstitial_id', 'ca-app-pub-3940256099942544/1033173712'
+        // ---- Google AdMob IDs (Mallow Munch, VSZANZ) ------------------------------
+        // Real ids. Never tap real ads on your own phone: add it as a test device in
+        // AdMob (Settings > Test devices) so it shows test ads instead.
+        // Google's test ids, for reference:
+        //   app ca-app-pub-3940256099942544~3347511713
+        //   rewarded ca-app-pub-3940256099942544/5224354917, interstitial ca-app-pub-3940256099942544/1033173712
+        manifestPlaceholders = [admobAppId: 'ca-app-pub-7599427964402360~6577962073']
+        resValue 'string', 'admob_rewarded_id', 'ca-app-pub-7599427964402360/3850746448'
+        resValue 'string', 'admob_interstitial_id', 'ca-app-pub-7599427964402360/7518528711'
     }
 
     buildFeatures {
