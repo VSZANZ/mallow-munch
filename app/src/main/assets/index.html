@@ -467,6 +467,99 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
 <g clip-path="url(#vz-coinClip)"><rect x="-160" y="-40" width="120" height="480" fill="url(#vz-shine)" transform="rotate(20 200 200)"><animate attributeName="x" values="-160;-160;460" keyTimes="0;.35;1" dur="2.4s" begin="0.4s" repeatCount="1" fill="freeze"/></rect></g>
 <ellipse cx="150" cy="95" rx="90" ry="40" fill="#fff" opacity=".18" transform="rotate(-30 150 95)"/>
 </svg></div>
+<script>
+/* Sound effects: all made live with the Web Audio API, no sound files, works offline. */
+window.SFX = (function () {
+  var ac = null, noiseBuf = null, master = null, on = true, lastFw = -1;
+  try { on = localStorage.getItem('ballblastpro-sound') !== '0'; } catch (e) {}
+  function ctx() {
+    if (!ac) {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ac = new AC(); master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 1.5, ac.sampleRate);
+      var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function unlock() { if (on) ctx(); }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, unlock, { passive: true, capture: true }); });
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function tone(type, f0, f1, t, a, peak, dec, dest) {
+    var o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + a + dec);
+    env(g, t, a, peak, dec); o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + a + dec + 0.05);
+  }
+  function noise(t, dur, filt, freq, q, peak, a, dest) {
+    var n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noiseBuf; f.type = filt; f.frequency.setValueAtTime(freq, t); if (q) f.Q.value = q;
+    env(g, t, a || 0.004, peak, dur); n.connect(f); f.connect(g); g.connect(dest || master);
+    n.start(t, Math.random() * 0.5); n.stop(t + (a || 0.004) + dur + 0.05); return f;
+  }
+  function go(fn) { if (!on) return; var c = ctx(); if (!c) return; try { fn(c.currentTime + 0.01); } catch (e) {} }
+  return {
+    get enabled() { return on; },
+    setEnabled: function (v) { on = !!v; try { localStorage.setItem('ballblastpro-sound', on ? '1' : '0'); } catch (e) {} if (on) ctx(); },
+    /* soft single pop when a block is placed */
+    place: function () { go(function (t) {
+      tone('sine', 520, 180, t, 0.004, 0.45, 0.09);
+      noise(t, 0.03, 'bandpass', 1800, 1.2, 0.12);
+    }); },
+    /* a run of bubbly pops when lines clear, rising in pitch */
+    pops: function (count) { go(function (t) {
+      var n = Math.max(3, Math.min(14, count || 6));
+      for (var i = 0; i < n; i++) {
+        var tt = t + i * 0.045, f = 600 + i * 55 + Math.random() * 60;
+        tone('sine', f * 1.6, f * 0.55, tt, 0.003, 0.32, 0.07);
+        noise(tt, 0.02, 'highpass', 2500, 0, 0.08);
+      }
+    }); },
+    /* firework: rising whistle, bang, then crackle */
+    firework: function () { go(function (t) {
+      var now = ac.currentTime; if (now - lastFw < 0.25) return; lastFw = now;
+      tone('sine', 900, 2200, t, 0.01, 0.06, 0.28);
+      var b = t + 0.3;
+      noise(b, 0.7, 'lowpass', 1400, 0.7, 0.55, 0.003);
+      tone('sine', 110, 45, b, 0.003, 0.4, 0.35);
+      for (var i = 0; i < 14; i++) noise(b + 0.15 + Math.random() * 0.7, 0.012, 'highpass', 4000, 0, 0.15 + Math.random() * 0.15);
+    }); },
+    /* coins: quick bright tings while the coin counter spins, then a chime */
+    coins: function (seconds) { go(function (t) {
+      var dur = seconds || 1.6, n = Math.round(dur / 0.075);
+      for (var i = 0; i < n; i++) {
+        var tt = t + i * 0.075 * (1 + i / n * 0.6), f = 1500 + (i % 3) * 180;
+        tone('sine', f, 0, tt, 0.002, 0.16, 0.12); tone('sine', f * 1.5, 0, tt, 0.002, 0.07, 0.09);
+      }
+      var e = t + dur * 1.25;
+      [1318, 1661, 1976, 2637].forEach(function (f, k) { tone('triangle', f, 0, e + k * 0.07, 0.003, 0.18, 0.5); });
+    }); },
+    /* big boom for the TNT clear-all */
+    boom: function () { go(function (t) {
+      tone('sine', 140, 32, t, 0.004, 0.9, 1.1);
+      tone('triangle', 70, 28, t, 0.004, 0.5, 0.9);
+      noise(t, 1.2, 'lowpass', 900, 0.8, 0.9, 0.003);
+      noise(t, 0.25, 'bandpass', 2400, 0.6, 0.35, 0.002);
+      for (var i = 0; i < 10; i++) noise(t + 0.2 + Math.random() * 0.8, 0.02, 'lowpass', 2000, 0, 0.2);
+    }); },
+    /* hippo chomp: two crunchy bites */
+    chomp: function () { go(function (t) {
+      [0, 0.16].forEach(function (d, k) {
+        var tt = t + d;
+        tone('square', 180 - k * 30, 60, tt, 0.003, 0.4, 0.1);
+        noise(tt, 0.12, 'bandpass', 1100 - k * 200, 1.5, 0.85, 0.002);
+        noise(tt + 0.02, 0.06, 'highpass', 3000, 0, 0.18);
+      });
+    }); },
+    /* diamond sizzle: hissing spark with a shimmer */
+    sizzle: function () { go(function (t) {
+      var f = noise(t, 0.85, 'highpass', 3500, 0.5, 0.35, 0.03);
+      var lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 22; lg.gain.value = 1800;
+      lfo.connect(lg); lg.connect(f.frequency); lfo.start(t); lfo.stop(t + 0.95);
+      for (var i = 0; i < 8; i++) tone('sine', 2400 + Math.random() * 2400, 0, t + i * 0.06, 0.002, 0.07, 0.12);
+    }); }
+  };
+})();
+</script>
 <script>setTimeout(function(){var s=document.getElementById("splash");s.classList.add("out");setTimeout(function(){s.remove();},600);},3000);</script>
 <main class="screen" id="welcome" hidden>
   <h1 class="home-title logo" aria-label="Mallow Munch"><span class="ch" style="--i:0;--c:#ffd23f" aria-hidden="true">M</span><span class="ch" style="--i:1;--c:#45d4ff" aria-hidden="true">a</span><span class="ch" style="--i:2;--c:#8be64d" aria-hidden="true">l</span><span class="ch" style="--i:3;--c:#ff9a3c" aria-hidden="true">l</span><span class="ch" style="--i:4;--c:#c28bff" aria-hidden="true">o</span><span class="ch" style="--i:5;--c:#ffffff" aria-hidden="true">w</span><br><span class="ch" style="--i:6;--c:#ffd23f" aria-hidden="true">M</span><span class="ch" style="--i:7;--c:#45d4ff" aria-hidden="true">u</span><span class="ch" style="--i:8;--c:#8be64d" aria-hidden="true">n</span><span class="ch" style="--i:9;--c:#ff9a3c" aria-hidden="true">c</span><span class="ch" style="--i:10;--c:#c28bff" aria-hidden="true">h</span></h1>
@@ -673,6 +766,10 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     <label class="toggle" for="rmToggle">
       <input type="checkbox" id="rmToggle">
       <span><strong>Reduce motion</strong><small>Turns off the bobbing title, falling pieces and other animation.</small></span>
+    </label>
+    <label class="toggle" for="sndToggle">
+      <input type="checkbox" id="sndToggle" checked>
+      <span><strong>Sound effects</strong><small>Pops, coins, fireworks, booms and chomps.</small></span>
     </label>
   </div>
   <div class="panel">
@@ -1771,6 +1868,8 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     for (c = 0; c < N; c++) { var f = true; for (r = 0; r < N; r++) if (!grid[r][c]) { f = false; break; } if (f) cols.push(c); }
     var lines = rows.length + cols.length;
     var sub = '';
+    SFX.place();
+    if (lines) SFX.pops(lines * 5);
     if (lines) {
       combo++;
       var set = {};
@@ -1877,6 +1976,7 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     var now = performance.now();
     moved = true;
     inv.tnt--; saveInv();
+    SFX.boom();
     var fire = ['#ffd24d', '#ff8a1f', '#fff3c4', '#ff5d3a', '#ff2a1a'];
     for (var rr = 0; rr < N; rr++) for (var cc = 0; cc < N; cc++) {
       var b = grid[rr][cc];
@@ -1909,6 +2009,7 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     var now = performance.now(), cracked = 0, G = GEMS[type], tl = { brick: 0, iceCrack: 0, iceBreak: 0 };
     moved = true;
     inv[type]--; saveInv();
+    SFX.sizzle();
     gemCells(type, r0, c0).forEach(function (q) {
       var rr = q[0], cc = q[1], b = grid[rr][cc];
       var t0 = now + (RM ? 0 : (Math.abs(rr - r0) + Math.abs(cc - c0)) * 35);
@@ -1973,7 +2074,7 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
       updateHud();
       checkOver();
     }
-    if (RM) { slam(); eat(); return; }
+    if (RM) { SFX.chomp(); slam(); eat(); return; }
     var puffs = [];
     cells.forEach(function (p) {
       for (var i = 0; i < 3; i++) puffs.push({ x: (p[1] + 0.5) * cell + (Math.random() - 0.5) * cell * 0.7, y: (p[0] + 0.5) * cell + (Math.random() - 0.5) * cell * 0.7, rad: cell * (0.95 + Math.random() * 0.4), tb: 0.66 + Math.random() * 0.12 });
@@ -1981,7 +2082,7 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     for (var e2 = 0; e2 < 8; e2++) { var an = Math.random() * 6.283; puffs.push({ x: (c0 + 0.5) * cell + Math.cos(an) * cell * 1.5, y: (r0 + 0.5) * cell + Math.sin(an) * cell * 1.5, rad: cell * (0.8 + Math.random() * 0.5), tb: 0.7 + Math.random() * 0.12 }); }
     munches.push({ r: r0, c: c0, t0: now, puffs: puffs });
     busyUntil = now + 1000;
-    setTimeout(function () { slam(); var el = document.body; el.classList.remove('shakeS'); void el.offsetWidth; el.classList.add('shakeS'); setTimeout(function () { el.classList.remove('shakeS'); }, 450); try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 690);
+    setTimeout(function () { SFX.chomp(); slam(); var el = document.body; el.classList.remove('shakeS'); void el.offsetWidth; el.classList.add('shakeS'); setTimeout(function () { el.classList.remove('shakeS'); }, 450); try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 690);
     setTimeout(eat, 980);
   }
 
@@ -2724,6 +2825,7 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     $('pzMenu').hidden = true; $('pzMenu').classList.add('fixed');
     fxv.shown = 1; fxv.done = false; fxv.counting = true; fxv.t0 = performance.now(); fxv.parts = []; fxv.nextBurst = 0; fxv.last = fxv.t0; fxv.all = all;
     $('conquer').hidden = !all;
+    SFX.coins(RM ? 0.6 : 1.6);
     if (RM) { fxv.counting = false; fxv.done = true; $('pzCoins').textContent = '\u{1FA99} ' + UNLOCK_COINS; revealUnlockButton(all); return; }
     fxResize(); fxCv.hidden = false; fxv.on = true;
     for (var j = 0; j < (all ? 160 : 80); j++) {
@@ -2744,7 +2846,7 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
       if (v !== fxv.shown) { fxv.shown = v; $('pzCoins').textContent = '\u{1FA99} ' + v; }
       if (p >= 1) { fxv.counting = false; fxv.done = true; $('pzCoins').textContent = '\u{1FA99} ' + UNLOCK_COINS; revealUnlockButton(fxv.all); }
     }
-    if (now > fxv.nextBurst) { fxBurst(W2 * (0.12 + Math.random() * 0.76), H2 * (0.1 + Math.random() * 0.45)); if (fxv.all) fxBurst(W2 * (0.12 + Math.random() * 0.76), H2 * (0.1 + Math.random() * 0.6)); fxv.nextBurst = now + (fxv.all ? 180 : 320) + Math.random() * 380; }
+    if (now > fxv.nextBurst) { SFX.firework(); fxBurst(W2 * (0.12 + Math.random() * 0.76), H2 * (0.1 + Math.random() * 0.45)); if (fxv.all) fxBurst(W2 * (0.12 + Math.random() * 0.76), H2 * (0.1 + Math.random() * 0.6)); fxv.nextBurst = now + (fxv.all ? 180 : 320) + Math.random() * 380; }
     if ((fxv.all || el < 5) && Math.random() < dt * (fxv.all ? 26 : 14)) fxCoin(Math.random() * W2, -14, (Math.random() - 0.5) * 80, 40 + Math.random() * 120);
     fxc.clearRect(0, 0, W2, H2);
     var keep = [];
@@ -3271,7 +3373,8 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     $('shopNote').textContent = 'Bought 1 ' + G.name + '.';
   });
   $('mktBtn').addEventListener('click', function () { show('market'); });
-  $('setBtn').addEventListener('click', function () { $('resetAsk').hidden = true; $('resetBtn').hidden = false; $('resetDone').textContent = ''; $('rmToggle').checked = RM; show('settings'); });
+  $('setBtn').addEventListener('click', function () { $('resetAsk').hidden = true; $('resetBtn').hidden = false; $('resetDone').textContent = ''; $('rmToggle').checked = RM; $('sndToggle').checked = SFX.enabled; show('settings'); });
+  $('sndToggle').addEventListener('change', function () { SFX.setEnabled($('sndToggle').checked); if (SFX.enabled) SFX.place(); });
   $('rmToggle').addEventListener('change', function () {
     RM = $('rmToggle').checked;
     document.body.classList.toggle('calm', RM);
