@@ -11,8 +11,19 @@ android {
         minSdk 24
         targetSdk 36
         // Raise versionCode by 1 every time you upload a new build to Google Play.
-        versionCode 4
-        versionName '1.0.3'
+        versionCode 5
+        versionName '1.1.0'
+
+        // ---- Google AdMob IDs ----------------------------------------------------
+        // These are Google's official TEST ids (they show "Test Ad"). Replace all three
+        // with your own ids from admob.google.com before releasing to the public.
+        manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+        resValue 'string', 'admob_rewarded_id', 'ca-app-pub-3940256099942544/5224354917'
+        resValue 'string', 'admob_interstitial_id', 'ca-app-pub-3940256099942544/1033173712'
+    }
+
+    buildFeatures {
+        resValues true
     }
 
     // Signing key comes from GitHub secrets (see .github/workflows/build.yml).
@@ -39,4 +50,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
 }

@@ -20,6 +20,7 @@ import android.window.OnBackInvokedDispatcher;
 /** Mallow Munch: the whole game is a single offline page in assets/index.html, shown full screen. */
 public class MainActivity extends Activity {
     private WebView web;
+    private Ads ads;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -35,6 +36,8 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);                      // keep the layout as designed even with large system font
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "MallowApp");
+        ads = new Ads(this, web);
+        web.addJavascriptInterface(ads, "MallowAdsNative");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -74,6 +77,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("file:///android_asset/index.html");
+        ads.start();   // asks for ad consent where required, then loads Google AdMob
     }
 
     private void handleBack() {

@@ -468,6 +468,15 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
 <ellipse cx="150" cy="95" rx="90" ry="40" fill="#fff" opacity=".18" transform="rotate(-30 150 95)"/>
 </svg></div>
 <script>
+/* Android app bridge: the app provides MallowAdsNative (Google AdMob). The game calls MallowAds.show(). */
+(function () {
+  if (!window.MallowAdsNative) return;
+  var cbs = {}, n = 0;
+  window.__mallowAdDone = function (id, ok) { var f = cbs[id]; delete cbs[id]; if (f) f(ok); };
+  window.MallowAds = { show: function (o, cb) { var id = ++n; cbs[id] = cb; MallowAdsNative.show(o.kind, id); } };
+})();
+</script>
+<script>
 /* Sound effects: all made live with the Web Audio API, no sound files, works offline. */
 window.SFX = (function () {
   var ac = null, noiseBuf = null, master = null, on = true, lastFw = -1;
@@ -654,19 +663,19 @@ window.SFX = (function () {
 <main class="screen" id="priv" hidden>
   <h1 class="home-title" style="font-size:clamp(28px,9vw,40px)">Privacy policy</h1>
   <div class="panel copy">
-    <p>Mallow Munch is built to respect your privacy. Short version: we do not collect your personal information.</p>
+    <p>Mallow Munch is built to respect your privacy. We do not collect your personal information ourselves. The Android app shows ads from Google AdMob, which is explained below.</p>
     <h3>What we collect</h3>
-    <p>Nothing. We do not ask you to sign up, and the game does not collect, track or sell any personal data. There are no accounts, analytics or advertising trackers.</p>
+    <p>We (the developer) do not collect, store or sell any personal data. There is no sign-up, no account and no analytics.</p>
     <h3>What is saved on your device</h3>
     <p>To remember your progress, the game stores a few things in this browser on this device only: your nickname, coins, best run, best stage, the hippos and diamonds you own, your unlocked artwork and puzzle progress, and your settings. It never leaves your device, and clearing your site data or pressing Reset removes it.</p>
     <h3>Nickname</h3>
     <p>Your nickname is shown only to you on the home screen. Please do not use your real name or any personal details.</p>
     <h3>Ads</h3>
-    <p>The ad shown while the game is locked is a simple on-screen simulation. It does not load third-party ad networks or share information with anyone.</p>
+    <p>The Android app shows ads from Google AdMob: an optional ad you can watch to continue a game, and a short ad every few stages. To show and measure ads, Google may collect your device's advertising ID, approximate location from your IP address, and information about how ads are viewed. In the UK, EU and some other regions you are asked for consent first, and you can change your choice any time in Settings, Ad privacy choices. Google's use of this data is covered by its own policy at policies.google.com/technologies/ads. In a web browser the game shows only a sample ad that loads nothing.</p>
     <h3>Contact developer</h3>
     <p>The contact form only prepares a message for you to copy. Nothing is sent unless you choose to share it yourself.</p>
     <h3>Children</h3>
-    <p>The game contains no purchases with real money, no chat and no links to other sites, so it is suitable for all ages. Younger players should still play with a parent or guardian\'s permission.</p>
+    <p>The game contains no purchases with real money and no chat. It is designed for players aged 13 and over.</p>
     <h3>Changes</h3>
     <p>If this policy changes, the updated version will appear here in the game.</p>
   </div>
@@ -771,6 +780,7 @@ window.SFX = (function () {
       <input type="checkbox" id="sndToggle" checked>
       <span><strong>Sound effects</strong><small>Pops, coins, fireworks, booms and chomps.</small></span>
     </label>
+    <button type="button" class="line" id="adPrivBtn" style="margin:0" hidden>Ad privacy choices</button>
   </div>
   <div class="panel">
     <h3>Saved data</h3>
@@ -3373,7 +3383,8 @@ window.SFX = (function () {
     $('shopNote').textContent = 'Bought 1 ' + G.name + '.';
   });
   $('mktBtn').addEventListener('click', function () { show('market'); });
-  $('setBtn').addEventListener('click', function () { $('resetAsk').hidden = true; $('resetBtn').hidden = false; $('resetDone').textContent = ''; $('rmToggle').checked = RM; $('sndToggle').checked = SFX.enabled; show('settings'); });
+  $('setBtn').addEventListener('click', function () { $('resetAsk').hidden = true; $('resetBtn').hidden = false; $('resetDone').textContent = ''; $('rmToggle').checked = RM; $('sndToggle').checked = SFX.enabled; try { $('adPrivBtn').hidden = !(window.MallowAdsNative && MallowAdsNative.privacyRequired()); } catch (e) {} show('settings'); });
+  $('adPrivBtn').addEventListener('click', function () { try { MallowAdsNative.privacyOptions(); } catch (e) {} });
   $('sndToggle').addEventListener('change', function () { SFX.setEnabled($('sndToggle').checked); if (SFX.enabled) SFX.place(); });
   $('rmToggle').addEventListener('change', function () {
     RM = $('rmToggle').checked;
