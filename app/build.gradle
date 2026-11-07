@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.vszanz.mallowmunch'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.vszanz.mallowmunch'
+        minSdk 24
+        targetSdk 36
+        // Raise versionCode by 1 every time you upload a new build to Google Play.
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Signing key comes from GitHub secrets (see .github/workflows/build.yml).
+    def ksFile = System.getenv('KEYSTORE_FILE')
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
