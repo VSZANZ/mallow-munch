@@ -396,6 +396,17 @@ body h1.logo .ch:not(.obomb), body .home-title.logo .ch:not(.obomb), body.home .
 .nickrow .ghost { flex: none; }
 body .home-title.logo { font-size: clamp(64px, 23vw, 112px) !important; }
 
+/* v1.0.2 fixes */
+#portrait.viewer { box-sizing: border-box; padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+.topback { margin-bottom: 2px; }
+.topbar .chip {
+  background: linear-gradient(180deg, #ffe27a 0%, #ffc233 50%, #f5a000 100%) !important;
+  color: #3a2200 !important; border: 1px solid rgba(255,255,255,.85) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.8), inset 0 -3px 6px rgba(160,80,0,.3), 0 4px 0 #b86a00, 0 8px 16px rgba(80,30,0,.3) !important;
+  text-shadow: 0 1px 0 rgba(255,240,200,.6); font-weight: 800;
+}
+.topbar .chip:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 1px 0 #b86a00 !important; }
+
 /* Smaller title on the playing screen */
 body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
 
@@ -598,10 +609,10 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
 </main>
 
 <main class="screen" id="collection" hidden>
+  <div class="menu topback"><button type="button" class="back">Back to home</button></div>
   <h1 class="home-title" style="font-size:clamp(28px,9vw,40px)">Collection</h1>
   <p class="home-sub" id="colSub"></p>
   <div class="pgrid" id="colGrid"></div>
-  <div class="menu"><button type="button" class="back">Back to home</button></div>
 </main>
 
 <main class="screen" id="choose" hidden>
@@ -1603,13 +1614,13 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     var chrome = $('head').offsetHeight + $('goal').offsetHeight + $('foot').offsetHeight + 14 * 3 + 24 + 8;
     var availH = window.innerHeight - chrome;
     var availW = document.documentElement.clientWidth - 32;
-    W = Math.floor(Math.max(240, Math.min(520, availW, availH / 1.47)));
+    W = Math.floor(Math.max(240, Math.min(520, availW, availH / 1.52)));
     cell = W / N;
-    ts = Math.min(cell * 0.62, (W / 3) / 5.4);
+    ts = Math.min(cell * 0.48, (W / 3) / 5.8);
     trayY = W + cell * 0.35;
-    trayH = ts * 5 + cell * 0.5;
+    trayH = ts * 5 + cell * 0.35;
     dTop = trayY + trayH + cell * 0.22;
-    dH = cell * 1.5;
+    dH = cell * 2.9;
     H = Math.ceil(dTop + dH);
     cv.style.width = W + 'px';
     cv.style.height = H + 'px';
@@ -2417,19 +2428,19 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     ['bomb'].concat(GEM_IDS).forEach(function (id, k) {
       var isB = id === 'bomb', n = isB ? bombs : inv[id], x0 = W / 5 * k, sw = W / 5, dim = n > 0 ? 1 : 0.3;
       var held = drag && (isB ? (drag.bomb && !drag.free) : drag.gem === id);
-      if (isB) bomb(x0 + sw * 0.3, dTop + dH * 0.5, cell * 0.32 * bsc, held ? 0.35 : dim, now);
-      else gemOn(ctx, x0 + sw * 0.3, dTop + dH * 0.4, cell * 0.34, id, held ? 0.35 : dim, now);
+      if (isB) bomb(x0 + sw * 0.32, dTop + dH * 0.45, cell * 0.62 * bsc, held ? 0.35 : dim, now);
+      else gemOn(ctx, x0 + sw * 0.32, dTop + dH * 0.4, cell * 0.68, id, held ? 0.35 : dim, now);
       ctx.save();
       ctx.textBaseline = 'middle';
       ctx.fillStyle = n > 0 ? COL.ink : 'rgba(238,241,255,.4)';
-      ctx.font = '700 ' + Math.round(W / 8 * 0.32) + 'px "DM Sans", system-ui, sans-serif';
+      ctx.font = '700 ' + Math.round(W / 8 * 0.46) + 'px "DM Sans", system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('×' + n, x0 + sw * 0.58, dTop + dH * 0.4);
-      ctx.font = '700 ' + Math.max(7, Math.round(W / 8 * 0.15)) + 'px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,.72)';
+      ctx.fillText('×' + n, x0 + sw * 0.62, dTop + dH * 0.4);
+      ctx.font = '700 ' + Math.max(9, Math.round(W / 8 * 0.21)) + 'px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
       ctx.textAlign = 'center';
       var lab = isB ? (bombs < MAX_BOMBS ? 'NEXT ' + bombProg + '/' + STAGES_PER_BOMB : 'HIPPO') : GEMS[id].short.toUpperCase();
-      ctx.fillText(lab, x0 + sw / 2, dTop + dH * 0.85);
+      ctx.fillText(lab, x0 + sw / 2, dTop + dH * 0.84);
       ctx.restore();
     });
 
@@ -3057,6 +3068,16 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
     } catch (e) {}
   })();
 
+  /* Android back button (called by the app): step back inside the game. Returns true when handled. */
+  window.mmBack = function () {
+    if (view === 'home' || view === 'welcome' || view === 'bye') return false;
+    if (view === 'portrait') { $('pdBack').click(); return true; }
+    if (view === 'game') { $('homeBtn').click(); return true; }
+    if (view === 'choose') { $('chooseBack').click(); return true; }
+    if (view === 'puzzle' || view === 'ad') return true;
+    if (view === 'welcome') return false;
+    show('home'); return true;
+  };
   function show(v) {
     view = v;
     if (v === 'home' && !nick.trim()) v = 'welcome';
@@ -3321,6 +3342,7 @@ body h1.logo { font-size: clamp(18px, 5.6vw, 24px) !important; }
         if (inv[gid] < 1) return;
         drag = { i: -1, bomb: false, gem: gid, px: p.x, py: p.y, mouse: e.pointerType === 'mouse', id: e.pointerId };
       }
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {}
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       e.preventDefault();
       return;

@@ -15,6 +15,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
 
 /** Mallow Munch: the whole game is a single offline page in assets/index.html, shown full screen. */
 public class MainActivity extends Activity {
@@ -64,10 +65,26 @@ public class MainActivity extends Activity {
             return insets;
         });
 
+        // Back button / back gesture: step back inside the game instead of closing it.
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("file:///android_asset/index.html");
     }
+
+    private void handleBack() {
+        web.evaluateJavascript("(window.mmBack && window.mmBack()) ? 'yes' : 'no'", v -> {
+            if (v == null || !v.contains("yes")) finish();
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() { handleBack(); }   // Android 12 and older
 
     private void openExternal(Uri u) {
         try {
