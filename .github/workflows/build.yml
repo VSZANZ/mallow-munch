@@ -1,0 +1,43 @@
+name: Build Mallow Munch for Google Play
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Restore signing key from secrets
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build signed app bundle (.aab)
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Save the .aab for download
+        uses: actions/upload-artifact@v4
+        with:
+          name: mallow-munch-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+Click Commit changes… → Co
