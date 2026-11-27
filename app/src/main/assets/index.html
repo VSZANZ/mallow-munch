@@ -468,8 +468,59 @@ body.home #home { gap: 12px; }
 body.home .topbar { gap: 6px; }
 body.home .topbar .chip { padding: 8px 2px; font-size: 11px; }
 html body #home .home-title.logo { font-size: clamp(44px, 15vw, 84px) !important; margin-top: 2px; }
+/* Home: a little more width for the content, and buttons/chips that grow to fit their text. */
+body.home {
+  padding-left: max(37px, env(safe-area-inset-left, 0px) + 37px) !important;
+  padding-right: max(37px, env(safe-area-inset-right, 0px) + 37px) !important;
+}
+body.home .topbar { gap: 5px; }
+body.home .topbar .chip { flex: 1 1 auto; min-width: 0; padding: 8px 5px; }
+body.home .topbar .chip span { font-size: 11px; letter-spacing: -.01em; white-space: nowrap; }
+body.home .topbar #mktBtn { flex-grow: .6; }
+body.home .panel { padding-left: 12px; padding-right: 12px; }
+body.home .gemrow { gap: 4px; justify-content: space-between; }
+body.home .gchip { flex: 1 1 auto; min-width: 0; padding: 4px 6px 4px 3px; gap: 2px; justify-content: space-between; }
+body.home .gchip img { width: 24px; height: 24px; flex: none; }
+body.home .gchip b { font-size: 14px; white-space: nowrap; }
 /* Diamond rain sits behind the home screen content. */
 #gemRain { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; }
+/* Tutorial overlay */
+.tut { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
+  background: rgba(25,0,60,.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.tut[hidden] { display: none !important; }
+.tut-card { width: min(92vw, 380px); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: #fff;
+  background: linear-gradient(180deg, rgba(80,20,170,.96), rgba(40,0,100,.96)); border: 2px solid #00f0ff;
+  box-shadow: 0 0 14px rgba(0,240,255,.9), 0 0 36px rgba(0,240,255,.4), inset 0 0 16px rgba(0,240,255,.2); }
+.tut-tag { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #9ffcff; text-shadow: 0 0 6px rgba(0,240,255,.9); }
+.tut-card h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.05; color: #fff; text-shadow: 0 0 4px #ff2bd6, 0 0 10px rgba(255,43,214,.8); }
+#tutCv { display: block; flex: none; height: min(46dvh, 456px); width: auto; max-width: 100%; aspect-ratio: 300 / 456; }
+.tut-shop { margin: 0; font-size: 13px; font-weight: 700; color: #9ffcff; text-shadow: 0 0 6px rgba(0,240,255,.8); }
+.trybar { position: fixed; z-index: 45; left: max(40px, env(safe-area-inset-left, 0px) + 40px); right: max(40px, env(safe-area-inset-right, 0px) + 40px); top: calc(env(safe-area-inset-top, 0px) + 40px);
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; color: #1a0030; font-weight: 800; font-size: 14px; line-height: 1.3;
+  background: linear-gradient(180deg, #fffbb0, #fff200 55%, #ffcc00); border: 2px solid #fff; box-shadow: 0 0 16px rgba(255,242,0,.9), 0 6px 18px rgba(40,0,80,.4); animation: tryPop .5s cubic-bezier(.2,1.5,.4,1) both; }
+.trybar[hidden] { display: none !important; }
+.trybar span { flex: 1; }
+.stuckbar { background: linear-gradient(180deg, #ffb0f4, #ff3df2 60%, #d400c8); color: #fff; text-shadow: 0 1px 2px rgba(80,0,70,.6); box-shadow: 0 0 16px rgba(255,61,242,.9), 0 6px 18px rgba(40,0,80,.4); }
+.stuckbar { flex-wrap: wrap; }
+.stuckbuy { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.stuckbuy[hidden], .stuckbuy:empty { display: none; }
+.stuckbuy button { flex: 1 1 calc(50% - 6px); margin: 0; padding: 7px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px;
+  background: linear-gradient(180deg, #fffbb0, #fff200 55%, #ffcc00) !important; color: #1a0030 !important; border: 2px solid #fff !important; text-shadow: none !important; box-shadow: 0 0 10px rgba(255,242,0,.8), 0 3px 0 #b38f00 !important; }
+.stuckbuy button b { white-space: nowrap; }
+.stuckbar #stuckEnd { flex: none; background: rgba(40,0,90,.85) !important; color: #fff !important; border: 2px solid #fff !important; box-shadow: none !important; padding: 6px 12px; font-size: 13px; }
+.trybar #trySkip { flex: none; background: rgba(40,0,90,.85) !important; color: #fff !important; border: 2px solid #fff !important; box-shadow: none !important; padding: 6px 12px; font-size: 13px; }
+@keyframes tryPop { from { transform: translateY(-20px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+#tutText { margin: 0; font-size: 15px; line-height: 1.4; max-width: 34ch; }
+.tut-gift { margin: 0; padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 14px; color: #1a0030;
+  background: linear-gradient(180deg, #fffbb0, #fff200 55%, #ffcc00); box-shadow: 0 0 12px rgba(255,242,0,.85); }
+.tut-btns { display: flex; gap: 10px; width: 100%; margin-top: 4px; }
+.tut-btns button { flex: 1; margin: 0; padding: 12px 10px; font-size: 15px; }
+#tutOk { background: linear-gradient(180deg, #fffbb0 0%, #fff200 50%, #ffcc00 100%) !important; color: #1a0030 !important; border: 2px solid #fff !important;
+  box-shadow: 0 0 14px rgba(255,242,0,.9), 0 4px 0 #b38f00 !important; }
+#tutAgain { background: rgba(25,0,70,.45) !important; color: #fff !important; border: 2px solid #00f0ff !important; box-shadow: 0 0 10px rgba(0,240,255,.8), 0 4px 0 rgba(0,90,120,.7) !important; }
+.tutlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tutlist button { margin: 0; padding: 10px 6px; font-size: 13px; }
 /* Portrait cards: text centred under the picture. */
 .pcard { text-align: center; align-items: stretch; }
 .pcard .pname, .pcard .pstreet, .pcard .pstat { text-align: center; }
@@ -689,6 +740,10 @@ window.SFX = (function () {
 
 <main class="screen" id="rules" hidden>
   <h1 class="home-title" style="font-size:clamp(28px,9vw,40px)">How to play</h1>
+  <div class="panel">
+    <h3>Watch the tutorials</h3>
+    <div class="tutlist" id="tutList"></div>
+  </div>
   <div class="panel copy">
     <h3>The goal</h3>
     <p>Drag the three pieces from the tray onto the board. Fill a whole row or column with marshmallows and it disappears. Stage 1 needs 1 line, stage 2 needs 2, and so on up to 4 lines at stage 4. After that the goal grows slowly, by 1 line every 4 stages. Clear them all to move up.</p>
@@ -699,13 +754,13 @@ window.SFX = (function () {
     <h3>Game over</h3>
     <p>When none of the three pieces fits, the game ends. Your best run and best stage are kept. After a game you wait 5 minutes for the next one, or watch a short ad to play straight away.</p>
     <h3>Your assets</h3>
-    <p><b>Hippo.</b> Drop it on the board and it opens wide, then munches the 3 by 3 area around it. Bricks and ice are only cracked, not removed. You start every game with 3 hippos and can hold up to 3.</p>
+    <p><b>Hippo.</b> Drop it on the board and it opens wide, then munches the 3 by 3 area around it. Bricks and ice are only cracked, not removed. You start every game with 5 hippos and can hold up to 5.</p>
     <p><b>Blue diamond.</b> Clears the whole row it lands on.</p>
     <p><b>Pink diamond.</b> Clears the whole column it lands on.</p>
     <p><b>White diamond.</b> Clears 3 rows and 3 columns: the ones it lands on and the ones either side.</p>
     <p><b>TNT.</b> A huge explosion that shakes the screen and clears every marshmallow on the board.</p>
     <h3>How to get assets</h3>
-    <p>Hippos: you get 3 at the start of each game, and you earn 1 back for every 3 stages you clear (up to 3). You can also buy more in the Shop for 300 coins.</p>
+    <p>Hippos: you get 5 at the start of each game, and you earn 1 back for every 3 stages you clear (up to 5). You can also buy more in the Shop for 300 coins.</p>
     <p>Diamonds and TNT: buy them in the shop with coins. Blue and pink diamonds cost 400 each, the white diamond costs 1000 and TNT costs 2000. They are kept between games until you use them.</p>
     <h3>Artwork collection</h3>
     <p>Pick a portrait and each stage you clear places one puzzle piece. After 200 pieces the portrait is unlocked in full colour, you win 500 coins and you choose your next artwork.</p>
@@ -863,6 +918,19 @@ window.SFX = (function () {
 </script>
 <div id="frame" aria-hidden="true" hidden></div>
 <canvas id="fx" hidden aria-hidden="true"></canvas>
+<div id="stuckBar" class="trybar stuckbar" hidden role="alert"><span id="stuckText"></span><button type="button" class="ghost" id="stuckEnd">End game</button><div id="stuckBuy" class="stuckbuy"></div></div>
+<div id="tryBar" class="trybar" hidden role="status"><span id="tryText"></span><button type="button" class="ghost" id="trySkip">Skip</button></div>
+<div id="tut" class="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+  <div class="tut-card">
+    <small class="tut-tag" id="tutTag">Tutorial</small>
+    <h2 id="tutTitle"></h2>
+    <canvas id="tutCv" width="300" height="456" aria-hidden="true"></canvas>
+    <p id="tutText"></p>
+    <p id="tutGift" class="tut-gift" hidden></p>
+    <p id="tutShop" class="tut-shop" hidden></p>
+    <div class="tut-btns"><button type="button" class="line" id="tutAgain">Watch again</button><button type="button" id="tutOk">Got it!</button></div>
+  </div>
+</div>
 <div id="conquer" class="conquer" role="status" hidden><span class="cq-star" aria-hidden="true">★ ★ ★</span><strong>Congratulations!</strong><span class="cq-main">All artwork unlocked, you have conquered the game!</span></div>
 <main class="screen" id="puzzle" hidden>
   <h1 class="home-title" id="pzTitle" style="font-size:clamp(26px,8.5vw,38px)">Stage cleared!</h1>
@@ -876,7 +944,7 @@ window.SFX = (function () {
   <h1 class="home-title" style="font-size:clamp(28px,9vw,40px)">Shop</h1>
   <div class="panel" id="shop"></div>
   <p class="note" id="shopNote" role="status"></p>
-  <p class="note">Earn coins by clearing lines. Diamonds work anywhere on the board and are kept between games. You can hold up to 3 hippos at a time.</p>
+  <p class="note">Earn coins by clearing lines. Diamonds work anywhere on the board and are kept between games. You can hold up to 5 hippos at a time.</p>
   <div class="menu"><button type="button" class="back">Back to home</button></div>
 </main>
 
@@ -1657,7 +1725,7 @@ window.SFX = (function () {
   var W, H, cell, ts, trayY, trayH, dTop, dH, dpr;
   var grid, pieces, score, best = 0, combo, over, newBest, drag;
   var stage = 1, stageLines = 0;
-  var MAX_BOMBS = 3, STAGES_PER_BOMB = 3;
+  var MAX_BOMBS = 5, STAGES_PER_BOMB = 3;
   var bombs = 3, bombProg = 0, bombPulse = -9999, blasts = [];
   var BOMB_PIECE = { cells: [[0, 0]], w: 1, h: 1, color: -1 };
 
@@ -1951,6 +2019,8 @@ window.SFX = (function () {
 
   function newGame(resume) {
     grid = emptyGrid();
+    if (tryJob) { tryJob = null; $('tryBar').hidden = true; }
+    if (stuckOn) { stuckOn = false; $('stuckBar').hidden = true; }
     score = 0; combo = 0; over = false; newBest = false; drag = null; moved = false;
     stage = 1; stageLines = 0;
     var dm = /^#stage(\d{1,3})$/.exec(location.hash || '');
@@ -2001,6 +2071,7 @@ window.SFX = (function () {
     for (r = 0; r < N; r++) if (grid[r].every(Boolean)) rows.push(r);
     for (c = 0; c < N; c++) { var f = true; for (r = 0; r < N; r++) if (!grid[r][c]) { f = false; break; } if (f) cols.push(c); }
     var lines = rows.length + cols.length;
+    if (tryJob && tryJob.kind === 'line') tryEnd(lines > 0);
     var sub = '';
     SFX.place();
     if (lines) SFX.pops(lines * 5);
@@ -2071,7 +2142,13 @@ window.SFX = (function () {
     if (over) return;
     saveRun();
     var stuck = pieces.every(function (x) { return !x || !canPlace(x); });
-    if (!stuck || (bombs > 0 && hasEmpty()) || gemTotal() > 0) return;
+    if (!stuck || (bombs > 0 && hasEmpty()) || gemTotal() > 0 || buyable().length) return;
+    endRun();
+  }
+  /* Game over: save the board so the player can continue later. */
+  function endRun() {
+    if (over) return;
+    stuckOn = false; $('stuckBar').hidden = true;
     over = true; clearRun();
     cont = { stage: stage, stageLines: stageLines, score: score, bombs: bombs, bombProg: bombProg, grid: snapGrid(), pieces: snapPieces(), until: Date.now() + WAIT_MS };
     saveCont();
@@ -2139,6 +2216,7 @@ window.SFX = (function () {
   }
 
   function useGem(type, r0, c0) {
+    if (tryJob && tryJob.kind === type) tryEnd(true);
     if (type === 'tnt') { useTnt(r0, c0); return; }
     var now = performance.now(), cracked = 0, G = GEMS[type], tl = { brick: 0, iceCrack: 0, iceBreak: 0 };
     moved = true;
@@ -2173,6 +2251,7 @@ window.SFX = (function () {
 
   /* A hippo takes one empty socket and munches the 8 sockets around it. */
   function useBomb(r0, c0, freeSlot) {
+    if (tryJob && tryJob.kind === 'hippo') tryEnd(true);
     var now = performance.now(), dr, dc;
     moved = true;
     if (freeSlot >= 0) { pieces[freeSlot] = null; if (pieces.every(function (x) { return !x; })) pieces = newTray(); } else bombs--;
@@ -2759,6 +2838,8 @@ window.SFX = (function () {
       }
       ctx.restore();
     });
+    if (tryJob && view === 'game') drawTry(now);
+    else if (stuckOn && view === 'game') drawStuck(now);
   }
 
   /* ---------- home screens ---------- */
@@ -3121,6 +3202,7 @@ window.SFX = (function () {
     buildGrid($('chooseGrid'), 'choose');
     updateChooseBtn();
     show('choose');
+    if (!tutSeen.portrait) setTimeout(function () { if (view === 'choose' && !tut) openTut('portrait', false); }, 350);
   }
   $('chooseGrid').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.pcard') : null;
@@ -3306,6 +3388,7 @@ window.SFX = (function () {
 
   /* Android back button (called by the app): step back inside the game. Returns true when handled. */
   window.mmBack = function () {
+    if (tut) { closeTut(); return true; }
     if (view === 'home' || view === 'welcome' || view === 'bye') return false;
     if (view === 'portrait') { $('pdBack').click(); return true; }
     if (view === 'game') { $('homeBtn').click(); return true; }
@@ -3326,6 +3409,8 @@ window.SFX = (function () {
     if (v === 'welcome') setTimeout(function () { try { $('wNick').focus({ preventScroll: true }); } catch (e) {} }, 3600);
     if (v === 'market') { $('shopNote').textContent = ''; renderShop(); }
     if (v === 'game') { layout(); }
+    $('tryBar').hidden = !(v === 'game' && tryJob);
+    $('stuckBar').hidden = !(v === 'game' && stuckOn);
     if (v === 'puzzle') sizePuzzle();
     if (v !== 'puzzle' && fxv.on) stopCelebrate();
     if (v !== 'puzzle') $('conquer').hidden = true;
@@ -3394,7 +3479,7 @@ window.SFX = (function () {
     adPending = true;
     var tries = 0;
     (function wait() {
-      var onBoard = document.body.classList.contains('playing') && !over && !drag;
+      var onBoard = document.body.classList.contains('playing') && !over && !drag && !tut;
       if (!onBoard && tries++ < 120) { setTimeout(wait, 500); return; }
       adPending = false;
       if (!onBoard) return;
@@ -3519,7 +3604,7 @@ window.SFX = (function () {
   $('resetNo').addEventListener('click', function () { $('resetAsk').hidden = true; $('resetBtn').hidden = false; });
   $('resetYes').addEventListener('click', function () {
     ['ballblastpro-best-coins', 'ballblastpro-best-stage', 'ballblastpro-nick', 'ballblastpro-continue', 'ballblastpro-run', 'ballblastpro-wallet', 'ballblastpro-inv', 'ballblastpro-coll'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-    nick = ''; best = 0; bestStage = 1; cont = null; wallet = 0; inv = { blue: 1, pink: 1, white: 1 }; coll = { active: null, n: {}, done: [] };
+    nick = ''; best = 0; bestStage = 1; cont = null; wallet = 0; inv = { blue: 1, pink: 1, white: 1, tnt: 0 }; coll = { active: null, n: {}, done: [] }; tutSeen = {}; saveTut();
     $('nick').value = '';
     newGame();
     updateHud();
@@ -3554,7 +3639,7 @@ window.SFX = (function () {
 
   var lastHomeTick = 0;
   function loop(now) {
-    if (view === 'game') render(now);
+    if (view === 'game') { render(now); tutCheck(now); }
     else if (view === 'puzzle') { renderPuzzle(now); if (fxv.on) runFx(now); }
     else if (view === 'home') { if (cont && now - lastHomeTick > 250) { lastHomeTick = now; refreshHome(); } }
     requestAnimationFrame(loop);
@@ -3614,6 +3699,534 @@ window.SFX = (function () {
   $('again').addEventListener('click', function () { show('home'); });
   $('reset').addEventListener('click', function () { cont = null; saveCont(); clearRun(); newGame(); });
   window.addEventListener('resize', function () { if (view === 'game') layout(); if (view === 'puzzle') sizePuzzle(); if (view === 'portrait') pvLayout(true); });
+
+  /* ---------- tutorials ----------
+     Animated demos on a copy of the real board (12 x 12, tray and item bar), shown once: making a line (stage 1),
+     hippo (2), blue (3), pink (4), white (5), TNT (6), bricks (15), ice (25), and the portrait chooser.
+     Item tutorials give that item free, then a "Your turn" guide points to the best spot on the real board.
+     Players who were already past a tutorial's stage when this was added skip it. All can be replayed from How to play. */
+  var TUT_KEY = 'ballblastpro-tut';
+  var TUTS = {
+    line:     { stage: 1,  try: 1, title: 'Make a line', tag: 'Stage 1', text: 'Drag a piece from the tray onto the board. Fill a whole row or column with marshmallows and it pops! Clear the lines each stage asks for to move up.', done: 'Line cleared!' },
+    hippo:    { stage: 2,  try: 1, gift: 'hippo', title: 'Hippo munch', tag: 'New item', text: 'Drag a hippo onto an empty space. It opens wide and munches the 3 × 3 area around it.', done: 'Munch!' },
+    blue:     { stage: 3,  try: 1, gift: 'blue', title: 'Blue diamond', tag: 'New item', text: 'Drag a blue diamond from your item bar onto any row. It clears that whole row.', done: 'Row cleared!' },
+    pink:     { stage: 4,  try: 1, gift: 'pink', title: 'Pink diamond', tag: 'New item', text: 'Drag a pink diamond onto any column. It clears that whole column.', done: 'Column cleared!' },
+    white:    { stage: 5,  try: 1, gift: 'white', title: 'White diamond', tag: 'New item', text: 'The white diamond clears 3 rows and 3 columns at once: the ones it lands on and the ones either side.', done: 'Cross cleared!' },
+    tnt:      { stage: 6,  try: 1, gift: 'tnt', title: 'TNT', tag: 'New item', text: 'Drop TNT anywhere and the whole board blows away. Save it for when you are stuck!', done: 'Board cleared!' },
+    brick:    { stage: 15, title: 'Bricks', tag: 'New block', text: 'From now on some pieces carry bricks. A line cracks the brick off and leaves the marshmallow. Clear its line again to pop it.', done: 'Brick cracked!' },
+    ice:      { stage: 25, title: 'Ice blocks', tag: 'New block', text: 'Ice takes 3 lines. The first cracks it, the second breaks the ice off, and the third pops the marshmallow inside.', done: 'Ice cracked!' },
+    portrait: { title: 'Collect the artwork', tag: 'Your goal', text: 'Pick a picture to collect. Every stage you clear adds one puzzle piece. Finish all 200 pieces to unlock it in full colour and win 500 coins!' }
+  };
+  var TUT_ORDER = ['portrait', 'line', 'hippo', 'blue', 'pink', 'white', 'tnt', 'brick', 'ice'];
+  var ITEM_NAME = { hippo: 'hippo', blue: 'blue diamond', pink: 'pink diamond', white: 'white diamond', tnt: 'TNT' };
+  function itemPrice(g) { return g === 'hippo' ? BOMB_PRICE : GEMS[g].price; }
+  function shopLine(g) { return 'Want more? ' + (g === 'tnt' ? 'TNT' : g === 'hippo' ? 'Hippos' : GEMS[g].name + 's') + ' are in the Shop for \u{1FA99} ' + itemPrice(g) + ' coins' + (g === 'hippo' ? '.' : ' each.'); }
+  var tutSeen = null;
+  try { tutSeen = JSON.parse(localStorage.getItem(TUT_KEY) || 'null'); } catch (e) { tutSeen = null; }
+  if (!tutSeen || typeof tutSeen !== 'object') {
+    tutSeen = {};
+    TUT_ORDER.forEach(function (k) { var t = TUTS[k]; if (t.stage && bestStage > t.stage) tutSeen[k] = 1; });
+    if (coll.active || coll.done.length || Object.keys(coll.n).length) tutSeen.portrait = 1;
+    saveTut();
+  }
+  function saveTut() { try { localStorage.setItem(TUT_KEY, JSON.stringify(tutSeen)); } catch (e) {} }
+
+  /* The demo canvas copies the real game layout: 12 x 12 board, tray of 3, item bar of 5. */
+  var tutCv = $('tutCv'), tutX = tutCv.getContext('2d');
+  var TL = (function () {
+    var w = 300, c = w / N, ts = Math.min(c * 0.48, (w / 3) / 5.8), ty = w + c * 0.35, th = ts * 5 + c * 0.35, dt = ty + th + c * 0.22, dh = c * 2.9;
+    return { W: w, cell: c, ts: ts, trayY: ty, trayH: th, dTop: dt, dH: dh, H: Math.ceil(dt + dh) };
+  })();
+  var TW = TL.W, TH = TL.H;
+  var tut = null, tutRaf = 0;
+  function tCell(r, c) { return [(c + 0.5) * TL.cell, (r + 0.5) * TL.cell]; }
+  function ease(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function barSlot(g) { var k = g === 'hippo' ? 0 : GEM_IDS.indexOf(g) + 1; return k; }
+
+  /* Board layouts for each demo, on the full 12 x 12 board. */
+  function tutScene(key) {
+    var s = { board: {}, tray: [], item: null, dst: [0, 0], pop: {}, crack: {}, slot: 1, bar: null }, r, c;
+    var seed = 7 + key.length * 13; function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function add(r, c, col, cov) { s.board[r + ',' + c] = { r: r, c: c, col: col == null ? Math.floor(rnd() * 6) : col, brick: cov === 'b', ice: cov === 'i' ? 2 : 0 }; }
+    function del(r, c) { delete s.board[r + ',' + c]; }
+    function scatter(p) { for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (rnd() < p) add(r, c); }
+    function popIf(test) { Object.keys(s.board).forEach(function (k) { if (test(s.board[k])) s.pop[k] = 1; }); }
+    function fixLines(keepRow, keepCol) { // never leave an accidental full line except the one being demonstrated
+      for (r = 0; r < N; r++) { if (r === keepRow) continue; var full = true; for (c = 0; c < N; c++) if (!s.board[r + ',' + c]) full = false; if (full) del(r, (r * 5 + 3) % N); }
+      for (c = 0; c < N; c++) { if (c === keepCol) continue; var fc = true; for (r = 0; r < N; r++) if (!s.board[r + ',' + c]) fc = false; if (fc) del((c * 7 + 2) % N, c); }
+    }
+    s.tray = [{ cells: [[0, 0], [1, 0], [1, 1]], col: 5 }, null, { cells: [[0, 0], [0, 1], [1, 0], [1, 1]], col: 2 }];
+    if (key === 'line') {
+      scatter(0.22);
+      for (c = 0; c < N; c++) { if (c === 7 || c === 8) del(6, c); else add(6, c); }
+      fixLines(-1, -1);
+      s.item = { kind: 'piece', cells: [[0, 0], [0, 1]], col: 3 }; s.tray[1] = s.item; s.dst = [6, 7];
+      s.place = [[6, 7], [6, 8]];
+      popIf(function (b) { return b.r === 6; });
+      s.pop['6,7'] = s.pop['6,8'] = 1;
+    } else if (key === 'brick' || key === 'ice') {
+      scatter(0.2);
+      for (c = 0; c < N; c++) { if (c === 11) del(9, c); else add(9, c, null, c === 4 ? (key === 'brick' ? 'b' : 'i') : null); }
+      fixLines(-1, -1);
+      s.item = { kind: 'piece', cells: [[0, 0]], col: 1 }; s.tray[1] = s.item; s.dst = [9, 11];
+      s.place = [[9, 11]];
+      popIf(function (b) { return b.r === 9 && b.c !== 4; }); s.pop['9,11'] = 1;
+      s.crack['9,4'] = 1;
+    } else {
+      scatter(key === 'tnt' ? 0.55 : 0.3);
+      s.tray[1] = { cells: [[0, 0], [0, 1], [0, 2]], col: 0 };
+      s.item = key === 'hippo' ? { kind: 'hippo' } : { kind: 'gem', type: key };
+      s.bar = barSlot(key);
+      if (key === 'hippo') { s.dst = [5, 5]; for (r = 4; r <= 6; r++) for (c = 4; c <= 6; c++) add(r, c); del(5, 5); popIf(function (b) { return Math.abs(b.r - 5) <= 1 && Math.abs(b.c - 5) <= 1; }); }
+      else if (key === 'blue') { s.dst = [6, 5]; for (c = 1; c < 11; c++) add(6, c); popIf(function (b) { return b.r === 6; }); }
+      else if (key === 'pink') { s.dst = [5, 6]; for (r = 1; r < 11; r++) add(r, 6); popIf(function (b) { return b.c === 6; }); }
+      else if (key === 'white') { s.dst = [5, 6]; for (r = 4; r <= 6; r++) for (c = 2; c <= 9; c++) add(r, c); for (c = 5; c <= 7; c++) for (r = 1; r <= 9; r++) add(r, c); popIf(function (b) { return Math.abs(b.r - 5) <= 1 || Math.abs(b.c - 6) <= 1; }); }
+      else { s.dst = [5, 6]; popIf(function () { return true; }); }
+      fixLines(key === 'blue' ? 6 : -1, key === 'pink' ? 6 : -1);
+      if (key === 'hippo') del(5, 5);
+    }
+    return s;
+  }
+
+  /* Cartoon pointing hand; the fingertip is at (x, y). */
+  function tutHand(c, x, y, press, a, sc) {
+    sc = sc || 1;
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(sc, sc); c.rotate(-0.25);
+    if (press) { c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 12 + 6 * press, 0, 7); c.stroke(); }
+    c.fillStyle = '#ffffff'; c.strokeStyle = '#3a1060'; c.lineWidth = 2.2; c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(-5, 2); c.lineTo(-5, 22); c.quadraticCurveTo(-16, 18, -15, 28); c.lineTo(-10, 42); c.quadraticCurveTo(-6, 52, 6, 52);
+    c.lineTo(14, 52); c.quadraticCurveTo(24, 50, 24, 38); c.lineTo(24, 28); c.quadraticCurveTo(24, 22, 18, 22); c.quadraticCurveTo(17, 18, 11, 19);
+    c.quadraticCurveTo(10, 15, 5, 16); c.lineTo(5, 2); c.quadraticCurveTo(5, -4, 0, -4); c.quadraticCurveTo(-5, -4, -5, 2); c.closePath();
+    c.shadowColor = 'rgba(255,61,242,.95)'; c.shadowBlur = 10; c.fill(); c.shadowBlur = 0; c.stroke();
+    c.beginPath(); c.moveTo(5, 18); c.lineTo(5, 28); c.moveTo(11, 20); c.lineTo(11, 29); c.moveTo(18, 23); c.lineTo(18, 30); c.lineWidth = 1.4; c.stroke();
+    c.restore();
+  }
+
+  function tutCaption(c, txt, x, y, big, w) {
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    var fs = big ? 26 : 15;
+    c.font = (big ? fs + 'px ' + DISPLAY : '800 ' + fs + 'px "DM Sans", system-ui, sans-serif');
+    if (w) { var m = c.measureText(txt).width; if (m > w) { fs = fs * w / m; c.font = (big ? fs + 'px ' + DISPLAY : '800 ' + fs + 'px "DM Sans", system-ui, sans-serif'); } }
+    c.strokeStyle = 'rgba(40,0,80,.92)'; c.lineWidth = big ? 7 : 5; c.strokeText(txt, x, y);
+    c.fillStyle = big ? '#fff200' : '#ffffff'; c.fillText(txt, x, y); c.restore();
+  }
+
+  /* Tray and item bar exactly as in the game, at demo scale. hide: which tray slot / bar slot is being carried. */
+  function tutChrome(s, now, hideSlot, barCounts) {
+    var c = tutX, W2 = TL.W, cell2 = TL.cell, ts2 = TL.ts, i;
+    glassPanel(0, TL.trayY, W2, TL.trayH, cell2 * 0.28);
+    c.strokeStyle = COL.line; c.lineWidth = 1;
+    for (i = 1; i < 3; i++) { c.beginPath(); c.moveTo(W2 / 3 * i, TL.trayY + TL.trayH * 0.14); c.lineTo(W2 / 3 * i, TL.trayY + TL.trayH * 0.86); c.stroke(); }
+    s.tray.forEach(function (p, k) {
+      if (!p || hideSlot === k) return;
+      var w = 0, h = 0; p.cells.forEach(function (q) { h = Math.max(h, q[0] + 1); w = Math.max(w, q[1] + 1); });
+      var cx = (k + 0.5) * W2 / 3, cy = TL.trayY + TL.trayH / 2, left = cx - w * ts2 / 2, top = cy - h * ts2 / 2;
+      p.cells.forEach(function (q) { ball(left + (q[1] + 0.5) * ts2, top + (q[0] + 0.5) * ts2, ts2 * 0.42, PAL[p.col], 1); });
+    });
+    glassPanel(0, TL.dTop, W2, TL.dH, cell2 * 0.28);
+    c.strokeStyle = COL.line; c.lineWidth = 1;
+    for (i = 1; i < 5; i++) { c.beginPath(); c.moveTo(W2 / 5 * i, TL.dTop + TL.dH * 0.16); c.lineTo(W2 / 5 * i, TL.dTop + TL.dH * 0.84); c.stroke(); }
+    ['bomb'].concat(GEM_IDS).forEach(function (id, k) {
+      var isB = id === 'bomb', x0 = W2 / 5 * k, sw = W2 / 5, n = barCounts[k], held = s.bar === k && hideSlot === 'bar';
+      if (isB) { c.save(); c.globalAlpha = held ? 0.35 : 1; hippoOn(c, x0 + sw * 0.32, TL.dTop + TL.dH * 0.45, cell2 * 0.62 * 1.12, 0.12); c.restore(); }
+      else gemOn(c, x0 + sw * 0.32, TL.dTop + TL.dH * 0.4, cell2 * 0.68, id, held ? 0.35 : 1, now);
+      c.save(); c.textBaseline = 'middle'; c.fillStyle = '#fff';
+      c.font = '700 ' + Math.round(W2 / 8 * 0.46) + 'px "DM Sans", system-ui, sans-serif'; c.textAlign = 'left';
+      c.fillText('×' + n, x0 + sw * 0.62, TL.dTop + TL.dH * 0.4);
+      c.font = '700 ' + Math.max(8, Math.round(W2 / 8 * 0.21)) + 'px "DM Sans", system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.85)'; c.textAlign = 'center';
+      c.fillText(isB ? 'HIPPO' : GEMS[id].short.toUpperCase(), x0 + sw / 2, TL.dTop + TL.dH * 0.84);
+      c.restore();
+    });
+  }
+
+  function tutDrawBoard(key, T, now) {
+    var c = tutX, s = tut.scene, cell2 = TL.cell, rad = cell2 * 0.42, LIFT = cell2 * 2, i, r, cc;
+    var LOOP = 5.8, t = T % LOOP, REL = 2.0, it = s.item;
+    var E = it.kind === 'hippo' ? 2.65 : it.kind === 'gem' && it.type !== 'tnt' ? 2.35 : 2.15;
+    // board
+    glassPanel(0, 0, TL.W, TL.W, cell2 * 0.28);
+    var sk = socketSpr(cell2 * 0.37), sks = sk.width / dpr;
+    for (r = 0; r < N; r++) for (cc = 0; cc < N; cc++) c.drawImage(sk, (cc + 0.5) * cell2 - sks / 2, (r + 0.5) * cell2 - sks / 2, sks, sks);
+    // where the hand starts (the item's home in the tray or item bar) and where it lets go
+    var src, dst = tCell(s.dst[0], s.dst[1]), pw = 0, ph = 0;
+    if (it.kind === 'piece') {
+      it.cells.forEach(function (q) { ph = Math.max(ph, q[0] + 1); pw = Math.max(pw, q[1] + 1); });
+      src = [(s.slot + 0.5) * TL.W / 3, TL.trayY + TL.trayH / 2];
+      dst = [(s.dst[1] + pw / 2) * cell2, (s.dst[0] + ph / 2) * cell2];
+    } else src = [TL.W / 5 * s.bar + TL.W / 5 * 0.32, TL.dTop + TL.dH * 0.42];
+    var fin = [dst[0], dst[1] + LIFT];
+    var hx, hy, press = 0, ha = 1;
+    if (t < 0.6) { var k0 = ease(t / 0.6); hx = lerp(TL.W + 20, src[0], k0); hy = lerp(TH + 30, src[1], k0); }
+    else if (t < 0.9) { hx = src[0]; hy = src[1]; press = (t - 0.6) / 0.3; }
+    else if (t < REL) { var k2 = ease((t - 0.9) / (REL - 0.9)); hx = lerp(src[0], fin[0], k2); hy = lerp(src[1], fin[1], k2); press = 1; }
+    else { hx = fin[0]; hy = fin[1]; press = Math.max(0, 1 - (t - REL) / 0.2); ha = Math.max(0, 1 - (t - REL - 0.3) / 0.4); }
+    var carrying = t >= 0.9 && t < REL, placed = t >= REL, cleared = t >= E;
+    var placedKeys = {}; (s.place || []).forEach(function (q) { placedKeys[q[0] + ',' + q[1]] = 1; });
+    // marshmallows
+    Object.keys(s.board).concat(Object.keys(placedKeys)).forEach(function (k) {
+      var b = s.board[k], pp, sc = 1, al = 1;
+      if (!b) { if (!placed) return; var q = k.split(','); b = { r: +q[0], c: +q[1], col: it.col }; }
+      pp = tCell(b.r, b.c);
+      if (s.pop[k] && cleared) {
+        var d = (Math.abs(b.r - s.dst[0]) + Math.abs(b.c - s.dst[1])) * 0.035, a2 = t - E - d;
+        if (a2 > 0) { sc = a2 < 0.12 ? 1 + 0.25 * a2 / 0.12 : Math.max(0, 1.25 * (1 - (a2 - 0.12) / 0.22)); al = a2 < 0.12 ? 1 : Math.max(0, 1 - (a2 - 0.12) / 0.22); }
+        if (sc <= 0.02) return;
+      }
+      ball(pp[0], pp[1], rad * sc, PAL[b.col], al);
+      var cracked = s.crack[k] && cleared;
+      if (b.brick && !cracked) brickSq(pp[0], pp[1], rad, 1);
+      if (b.ice) { var lvl = cracked ? b.ice - 1 : b.ice; if (lvl > 0) iceSq(pp[0], pp[1], rad, 1, lvl); }
+      if (cracked && t - E < 0.7) { c.save(); c.strokeStyle = 'rgba(255,255,255,' + (1 - (t - E) / 0.7) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(pp[0], pp[1], rad * (1 + (t - E) * 2), 0, 7); c.stroke(); c.restore(); }
+    });
+    // preview of what will clear while carrying / just placed
+    if ((carrying && t > REL - 0.5) || (placed && !cleared)) {
+      if (it.kind === 'gem') {
+        var G = GEMS[it.type];
+        for (r = 0; r < N; r++) for (cc = 0; cc < N; cc++) {
+          var inA = it.type === 'tnt' || (it.type === 'blue' && r === s.dst[0]) || (it.type === 'pink' && cc === s.dst[1]) || (it.type === 'white' && (Math.abs(r - s.dst[0]) <= 1 || Math.abs(cc - s.dst[1]) <= 1));
+          if (inA) { c.fillStyle = G.fill || 'rgba(255,255,255,.25)'; c.fillRect(cc * cell2 + 1, r * cell2 + 1, cell2 - 2, cell2 - 2); }
+        }
+      } else if (it.kind === 'hippo') { c.fillStyle = 'rgba(255,140,40,.25)'; c.fillRect((s.dst[1] - 1) * cell2, (s.dst[0] - 1) * cell2, cell2 * 3, cell2 * 3); }
+      else { c.save(); c.strokeStyle = PAL[it.col].light; c.lineWidth = 2; Object.keys(s.pop).forEach(function (k) { var q = k.split(','), pp = tCell(+q[0], +q[1]); c.beginPath(); c.arc(pp[0], pp[1], cell2 * 0.45, 0, 7); c.stroke(); }); c.restore(); }
+    }
+    // TNT flash
+    if (it.kind === 'gem' && it.type === 'tnt' && t >= E - 0.05 && t < E + 0.9) {
+      var te = t - E + 0.05, fa = Math.max(0, 1 - te / 0.9);
+      var fg = c.createRadialGradient(dst[0], dst[1], 0, dst[0], dst[1], 40 + te * 420);
+      fg.addColorStop(0, 'rgba(255,255,220,' + fa + ')'); fg.addColorStop(0.4, 'rgba(255,180,60,' + fa * 0.8 + ')'); fg.addColorStop(1, 'rgba(255,60,10,0)');
+      c.fillStyle = fg; c.fillRect(0, 0, TL.W, TL.W);
+    }
+    // tray and item bar (the carried item leaves its slot)
+    var counts = [3, inv && 1, 1, 1, 1].map(function (v, k) { var n = k === 0 ? 3 : 1; if (s.bar === k && (carrying || placed)) n--; return n; });
+    tutChrome(s, now, it.kind === 'piece' ? (t >= 0.9 ? s.slot : -1) : (carrying ? 'bar' : -1), counts);
+    // the carried item, held above the finger like in the game
+    if (carrying) {
+      if (it.kind === 'piece') it.cells.forEach(function (q) { ball(hx - pw * cell2 / 2 + (q[1] + 0.5) * cell2, hy - LIFT - ph * cell2 / 2 + (q[0] + 0.5) * cell2, rad, PAL[it.col], 0.9); });
+      else if (it.kind === 'hippo') { c.save(); c.globalAlpha = 0.95; hippoOn(c, hx, hy - LIFT, rad * 1.12, 0.15); c.restore(); }
+      else gemOn(c, hx, hy - LIFT, rad, it.type, 0.95, now);
+    } else if (placed && it.kind !== 'piece') {
+      var ia = t < E ? 1 : Math.max(0, 1 - (t - E - (it.kind === 'hippo' ? 0.5 : 0)) / 0.35);
+      if (ia > 0.01) {
+        if (it.kind === 'hippo') { var op = t < E ? Math.min(1, (t - REL) / 0.4) : Math.max(0, 1 - (t - E) / 0.3); c.save(); c.globalAlpha = ia; hippoOn(c, dst[0], dst[1], rad * 1.12, op); c.restore(); }
+        else gemOn(c, dst[0], dst[1], rad, it.type, ia, now);
+      }
+    }
+    if (ha > 0.01) tutHand(c, hx, hy, press, ha, 0.8);
+    // captions
+    if (t < REL) tutCaption(c, t < 0.9 ? 'Press and hold' : 'Drag onto the board', TL.W / 2, 16, false);
+    if (t > E + 0.3 && t < LOOP - 0.3) { c.save(); c.globalAlpha = Math.min(1, (t - E - 0.3) / 0.25); tutCaption(c, TUTS[key].done, TL.W / 2, TL.W * 0.42, true); c.restore(); }
+  }
+
+  var tutPz = { n: -1, cv: null };
+  function tutDrawPortrait(T, now) {
+    var c = tutX, id = P_LIST[0].id, LOOP = 7, t = T % LOOP;
+    if (!tutPz.cv) { tutPz.cv = document.createElement('canvas'); tutPz.cv.width = BBArt.W; tutPz.cv.height = BBArt.H; }
+    var n = Math.min(10, Math.floor(t / 0.42));
+    if (tutPz.n !== n) { drawPuzzle(tutPz.cv.getContext('2d'), id, n); tutPz.n = n; }
+    var ph = TH - 70, pw = ph / 2, px = (TW - pw) / 2, py = 6;
+    c.save(); c.shadowColor = 'rgba(0,240,255,.8)'; c.shadowBlur = 10; c.fillStyle = '#000'; c.fillRect(px, py, pw, ph); c.restore();
+    c.drawImage(tutPz.cv, px, py, pw, ph);
+    if (t > 4.4) { c.save(); c.globalAlpha = Math.min(1, (t - 4.4) / 0.8); c.drawImage(colorCanvas(id), px, py, pw, ph); c.restore(); }
+    c.strokeStyle = '#00f0ff'; c.lineWidth = 2; c.strokeRect(px, py, pw, ph);
+    if (t < 4.4) {
+      var k = (t % 0.42) / 0.42, idx = pieceOrder(id)[n] || 0, tx = px + ((idx % PCOLS) + 0.5) * PS * pw / BBArt.W, ty = py + (Math.floor(idx / PCOLS) + 0.5) * PS * ph / BBArt.H;
+      var fx = lerp(TW / 2, tx, ease(k)), fy = lerp(TH, ty, ease(k));
+      c.save(); c.fillStyle = '#ffffff'; c.shadowColor = '#ff3df2'; c.shadowBlur = 8; c.fillRect(fx - 7, fy - 7, 14, 14); c.restore();
+      tutCaption(c, 'Stage ' + (n + 1) + ' cleared = 1 piece', TW / 2, TH - 36, false);
+    } else {
+      tutCaption(c, 'Unlocked!', TW / 2, ph / 2, true);
+      tutCaption(c, '200 pieces = full colour + 500 coins', TW / 2, TH - 36, false, TW - 10);
+    }
+  }
+
+  function tutFrame(now) {
+    if (!tut) return;
+    tutRaf = requestAnimationFrame(tutFrame);
+    if (tutCv.width !== Math.round(TW * dpr) || tutCv.height !== Math.round(TH * dpr)) { tutCv.width = Math.round(TW * dpr); tutCv.height = Math.round(TH * dpr); }
+    var savedCtx = ctx; ctx = tutX;
+    try {
+      tutX.setTransform(dpr, 0, 0, dpr, 0, 0); tutX.clearRect(0, 0, TW, TH);
+      var T = (now - tut.t0) / 1000;
+      if (tut.key === 'portrait') tutDrawPortrait(T, now); else tutDrawBoard(tut.key, T, now);
+    } finally { ctx = savedCtx; }
+  }
+
+  /* gift: add the item the tutorial teaches. Returns the line shown under the demo. */
+  function tutGive(g) {
+    if (g === 'hippo') {
+      if (bombs < MAX_BOMBS) { bombs++; saveRun(); return 'Free gift: 1 hippo added to your item bar!'; }
+      var slot = pieces.indexOf(null); if (slot < 0) slot = 2;
+      pieces[slot] = hippoPiece(); saveRun();
+      return 'Free gift: a FREE HIPPO is waiting in your tray!';
+    }
+    inv[g] = (inv[g] | 0) + 1; saveInv();
+    return 'Free gift: 1 ' + ITEM_NAME[g] + ' added to your item bar!';
+  }
+
+  function openTut(key, replay) {
+    var T = TUTS[key];
+    if (!T) return;
+    if (!dpr) dpr = Math.min(window.devicePixelRatio || 1, 3);
+    tut = { key: key, t0: performance.now(), scene: key === 'portrait' ? null : tutScene(key), tryIt: !replay && T.try };
+    tutPz.n = -1;
+    $('tutTag').textContent = replay ? 'Tutorial' : T.tag;
+    $('tutTitle').textContent = T.title;
+    $('tutText').textContent = T.text;
+    var gift = '';
+    if (!replay) { tutSeen[key] = 1; saveTut(); if (T.gift) gift = tutGive(T.gift); updateHud(); }
+    $('tutGift').textContent = gift; $('tutGift').hidden = !gift;
+    $('tutShop').textContent = T.gift ? shopLine(T.gift) : ''; $('tutShop').hidden = !T.gift;
+    $('tutOk').textContent = tut.tryIt ? 'Try it now!' : 'Got it!';
+    $('tut').hidden = false;
+    cancelAnimationFrame(tutRaf); tutRaf = requestAnimationFrame(tutFrame);
+    setTimeout(function () { try { $('tutOk').focus({ preventScroll: true }); } catch (e) {} }, 50);
+  }
+  function closeTut() {
+    var k = tut && tut.tryIt ? tut.key : null;
+    tut = null; cancelAnimationFrame(tutRaf); $('tut').hidden = true;
+    if (k && view === 'game') startTry(k);
+  }
+  $('tutOk').addEventListener('click', closeTut);
+  $('tutAgain').addEventListener('click', function () { if (tut) { tut.t0 = performance.now(); tutPz.n = -1; } });
+
+  /* ---------- "Your turn": point at the best spot on the real board ---------- */
+  var tryJob = null;
+  function filled(r, c) { return r >= 0 && c >= 0 && r < N && c < N && !!grid[r][c]; }
+  function seedCell(r, c, now, k) {
+    if (r < 0 || c < 0 || r >= N || c >= N || grid[r][c]) return;
+    grid[r][c] = { c: Math.floor(Math.random() * PAL.length), t: now + 120 + k * 45, brick: false, ice: 0 };
+  }
+  function lineFull(r) { for (var c = 0; c < N; c++) if (!grid[r][c]) return false; return true; }
+  function colFull(c) { for (var r = 0; r < N; r++) if (!grid[r][c]) return false; return true; }
+  /* add practice marshmallows, never completing a row or column */
+  function seedSafe(list, now) {
+    var k = 0;
+    list.forEach(function (q) {
+      var r = q[0], c = q[1];
+      if (r < 0 || c < 0 || r >= N || c >= N || grid[r][c]) return;
+      seedCell(r, c, now, k);
+      if (lineFull(r) || colFull(c)) grid[r][c] = null; else k++;
+    });
+    return k;
+  }
+  function startTry(key) {
+    var now = performance.now(), r, c, best = -1, br = 0, bc = 0, list = [], i;
+    var job = { kind: key, t0: now, area: [] };
+    if (key === 'line') {
+      var bestP = null;
+      for (i = 0; i < 3; i++) {
+        var p = pieces[i]; if (!p || p.hippo) continue;
+        for (r = 0; r <= N - p.h; r++) for (c = 0; c <= N - p.w; c++) if (fits(p, r, c)) {
+          var n = Object.keys(wouldClear(p, r, c)).length;
+          if (n > best) { best = n; bestP = { i: i, r: r, c: c }; }
+        }
+      }
+      if (!bestP || best <= 0) {
+        // build a nearly-full row the smallest tray piece can finish
+        var pick = -1;
+        for (i = 0; i < 3; i++) { var q = pieces[i]; if (q && !q.hippo && (pick < 0 || q.cells.length < pieces[pick].cells.length)) pick = i; }
+        if (pick < 0) return;
+        var pp = pieces[pick], rr = Math.min(N - pp.h, 6), cc0 = Math.max(0, Math.floor((N - pp.w) / 2)), done = false;
+        for (var tryR = 0; tryR < N && !done; tryR++) {
+          rr = (6 + tryR) % (N - pp.h + 1);
+          for (var tryC = 0; tryC <= N - pp.w && !done; tryC++) {
+            cc0 = (Math.floor((N - pp.w) / 2) + tryC) % (N - pp.w + 1);
+            if (!fits(pp, rr, cc0)) continue;
+            var cover = {}; pp.cells.forEach(function (q2) { if (q2[0] === 0) cover[cc0 + q2[1]] = 1; });
+            if (!Object.keys(cover).length) continue;
+            var lst = []; for (c = 0; c < N; c++) if (!cover[c]) lst.push([rr, c]);
+            // the row must be fillable apart from the piece's own cells
+            var blocked = pp.cells.some(function (q2) { return grid[rr + q2[0]][cc0 + q2[1]]; });
+            if (blocked) continue;
+            lst.forEach(function (q3, k3) { if (!grid[q3[0]][q3[1]]) grid[q3[0]][q3[1]] = { c: Math.floor(Math.random() * PAL.length), t: now + 120 + k3 * 40, brick: false, ice: 0 }; });
+            // undo anything that completed a column
+            for (c = 0; c < N; c++) if (!cover[c] && colFull(c)) { grid[rr][c] = null; }
+            done = true; bestP = { i: pick, r: rr, c: cc0 };
+          }
+        }
+        if (!done) return;
+      }
+      job.slot = bestP.i; job.tr = bestP.r; job.tc = bestP.c;
+      job.area = Object.keys(wouldClear(pieces[bestP.i], bestP.r, bestP.c)).map(function (k) { return [Math.floor(k / N), k % N]; });
+      job.text = 'Your turn! Drag the glowing piece onto the shining spot to make a line.';
+    } else if (key === 'hippo') {
+      for (r = 1; r < N - 1; r++) for (c = 1; c < N - 1; c++) if (!grid[r][c]) {
+        var cnt = 0; for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) if ((dr || dc) && filled(r + dr, c + dc)) cnt++;
+        var sc = cnt * 10 - Math.abs(r - 5.5) - Math.abs(c - 5.5);
+        if (sc > best) { best = sc; br = r; bc = c; }
+      }
+      if (best < 40) { // fewer than 4 to munch: put some practice marshmallows round an empty spot near the middle
+        var cand = [[5, 5], [6, 6], [5, 6], [6, 5], [4, 4], [7, 7], [4, 7], [7, 4]].filter(function (q) { return !grid[q[0]][q[1]]; });
+        if (!cand.length) cand = [[br, bc]];
+        br = cand[0][0]; bc = cand[0][1];
+        for (r = br - 1; r <= br + 1; r++) for (c = bc - 1; c <= bc + 1; c++) if (r !== br || c !== bc) list.push([r, c]);
+        seedSafe(list, now);
+      }
+      job.tr = br; job.tc = bc;
+      for (r = br - 1; r <= br + 1; r++) for (c = bc - 1; c <= bc + 1; c++) if (r >= 0 && c >= 0 && r < N && c < N) job.area.push([r, c]);
+      job.free = pieces.findIndex ? pieces.findIndex(function (q) { return q && q.hippo; }) : -1;
+      job.text = 'Your turn! Drag your hippo onto the shining spot.';
+    } else if (key === 'blue' || key === 'pink') {
+      var isRow = key === 'blue';
+      for (i = 0; i < N; i++) { var n2 = 0; for (var j = 0; j < N; j++) if (isRow ? grid[i][j] : grid[j][i]) n2++; var sc2 = n2 * 10 - Math.abs(i - 5.5); if (sc2 > best) { best = sc2; br = i; } }
+      if (best < 60) { br = 6; for (j = 1; j < N - 1; j++) list.push(isRow ? [br, j] : [j, br]); seedSafe(list, now); }
+      job.tr = isRow ? br : 5; job.tc = isRow ? 5 : br;
+      for (j = 0; j < N; j++) job.area.push(isRow ? [br, j] : [j, br]);
+      job.text = 'Your turn! Drag the ' + ITEM_NAME[key] + ' from your item bar onto the shining spot.';
+    } else if (key === 'white') {
+      for (r = 1; r < N - 1; r++) for (c = 1; c < N - 1; c++) {
+        var n3 = 0; gemCells('white', r, c).forEach(function (q) { if (grid[q[0]][q[1]]) n3++; });
+        var sc3 = n3 * 10 - Math.abs(r - 5.5) - Math.abs(c - 5.5);
+        if (sc3 > best) { best = sc3; br = r; bc = c; }
+      }
+      if (best < 120) { br = 5; bc = 6; for (r = br - 1; r <= br + 1; r++) for (c = bc - 3; c <= bc + 3; c++) list.push([r, c]); for (c = bc - 1; c <= bc + 1; c++) for (r = br - 3; r <= br + 3; r++) list.push([r, c]); seedSafe(list, now); }
+      job.tr = br; job.tc = bc; job.area = gemCells('white', br, bc);
+      job.text = 'Your turn! Drag the white diamond onto the shining spot.';
+    } else if (key === 'tnt') {
+      var tot = 0; for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (grid[r][c]) tot++;
+      if (tot < 20) { for (i = 0; i < 40; i++) list.push([Math.floor(Math.random() * N), Math.floor(Math.random() * N)]); seedSafe(list, now); }
+      job.tr = 5; job.tc = 6; job.area = gemCells('tnt', 5, 6);
+      job.text = 'Your turn! Drag the TNT onto the board and watch it blow!';
+    } else return;
+    tryJob = job;
+    saveRun();
+    $('tryText').textContent = job.text;
+    $('tryBar').hidden = view !== 'game';
+  }
+  function tryEnd(success) {
+    if (!tryJob) return;
+    var k = tryJob.kind; tryJob = null; $('tryBar').hidden = true;
+    if (success) {
+      var now = performance.now();
+      floats.push({ txt: 'Great job!', sub: k === 'line' ? 'Keep making lines' : 'Buy more in the Shop · ' + itemPrice(k) + ' \u{1FA99}', t0: now + 900, big: true, y: W * 0.3 });
+    }
+  }
+  $('trySkip').addEventListener('click', function () { tryEnd(false); });
+
+  /* drawn on top of the game board each frame while a "Your turn" guide is active */
+  function drawTry(now) {
+    var j = tryJob, t = (now - j.t0) / 1000, pulse = 0.5 + 0.5 * Math.sin(t * 5), i;
+    ctx.save();
+    if (j.kind !== 'tnt') j.area.forEach(function (q) { ctx.fillStyle = 'rgba(255,242,0,' + (0.1 + 0.12 * pulse).toFixed(3) + ')'; rrect(q[1] * cell + 2, q[0] * cell + 2, cell - 4, cell - 4, cell * 0.2); ctx.fill(); });
+    var tx, ty, src;
+    if (j.kind === 'line') {
+      var p = pieces[j.slot];
+      if (!p) { tryEnd(false); ctx.restore(); return; }
+      p.cells.forEach(function (q) { ball((j.tc + q[1] + 0.5) * cell, (j.tr + q[0] + 0.5) * cell, cell * 0.42, PAL[p.color], 0.35 + 0.3 * pulse); });
+      ctx.strokeStyle = '#fff200'; ctx.lineWidth = 3; ctx.shadowColor = '#fff200'; ctx.shadowBlur = 12;
+      p.cells.forEach(function (q) { ctx.beginPath(); ctx.arc((j.tc + q[1] + 0.5) * cell, (j.tr + q[0] + 0.5) * cell, cell * 0.47, 0, 7); ctx.stroke(); });
+      tx = (j.tc + p.w / 2) * cell; ty = (j.tr + p.h / 2) * cell;
+      src = [(j.slot + 0.5) * W / 3, trayY + trayH / 2];
+    } else {
+      tx = (j.tc + 0.5) * cell; ty = (j.tr + 0.5) * cell;
+      ctx.strokeStyle = '#fff200'; ctx.lineWidth = 3.5; ctx.shadowColor = '#fff200'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(tx, ty, cell * (0.5 + 0.12 * pulse), 0, 7); ctx.stroke();
+      var fs = j.kind === 'hippo' ? pieces.findIndex(function (q) { return q && q.hippo; }) : -1;
+      if (fs >= 0) src = [(fs + 0.5) * W / 3, trayY + trayH / 2];
+      else src = [W / 5 * barSlot(j.kind) + W / 5 * 0.32, dTop + dH * 0.42];
+      if (j.kind === 'hippo' && fs < 0 && bombs < 1) { tryEnd(false); ctx.restore(); return; }
+      if (j.kind !== 'hippo' && inv[j.kind] < 1) { tryEnd(false); ctx.restore(); return; }
+    }
+    ctx.shadowBlur = 0;
+    // ring round the thing to pick up
+    ctx.strokeStyle = 'rgba(255,61,242,' + (0.5 + 0.5 * pulse).toFixed(3) + ')'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(src[0], src[1], cell * (1.1 + 0.15 * pulse), 0, 7); ctx.stroke();
+    ctx.restore();
+    // a hand showing the move, while the player isn't dragging
+    if (!drag) {
+      var L = 2.4, u = (t % L) / L, lift = cell * 2, hx, hy, pr = 0, a = 1;
+      if (u < 0.15) { hx = src[0]; hy = src[1]; pr = u / 0.15; a = u / 0.15; }
+      else if (u < 0.75) { var e2 = ease((u - 0.15) / 0.6); hx = lerp(src[0], tx, e2); hy = lerp(src[1], ty + lift, e2); pr = 1; }
+      else { hx = tx; hy = ty + lift; a = Math.max(0, 1 - (u - 0.75) / 0.25); }
+      tutHand(ctx, hx, hy, pr, a, cell / 30);
+    }
+  }
+
+  /* Called from the main loop: shows a stage tutorial once the board is on screen and nothing else is in the way. */
+  var tutLastCheck = 0;
+  /* ---------- no moves left: offer the items in the player's stock ---------- */
+  var stuckOn = false, stuckItems = [];
+  function stuckEval() {
+    var want = false, items = [];
+    if (view === 'game' && !over && !tut && !tryJob && pieces && pieces.every(function (x) { return !x || !canPlace(x); })) {
+      if (bombs > 0 && hasEmpty()) items.push('hippo');
+      GEM_IDS.forEach(function (g) { if (inv[g] > 0) items.push(g); });
+      want = items.length > 0;
+    }
+    var buys = want || view !== 'game' || over || tut || tryJob || !pieces.every(function (x) { return !x || !canPlace(x); }) ? [] : buyable();
+    if (buys.length) want = true;
+    stuckItems = items;
+    if (want) {
+      var txt;
+      if (items.length) {
+        var names = items.map(function (g) { return ITEM_NAME[g]; }), list = names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names[0];
+        txt = 'No room for any piece! Use your ' + list + ' to make space.';
+      } else txt = 'No room for any piece! Buy an item with your ' + wallet + ' coins to make space:';
+      if ($('stuckText').textContent !== txt) $('stuckText').textContent = txt;
+      var key = buys.join(',');
+      if ($('stuckBuy').getAttribute('data-k') !== key) {
+        $('stuckBuy').setAttribute('data-k', key);
+        $('stuckBuy').innerHTML = buys.map(function (g) { return '<button type="button" data-qb="' + g + '"><span>' + (g === 'tnt' ? 'TNT' : g === 'hippo' ? 'Hippo' : GEMS[g].name) + '</span><b>\u{1FA99} ' + itemPrice(g) + '</b></button>'; }).join('');
+        $('stuckBuy').hidden = !buys.length;
+      }
+    }
+    if (want !== stuckOn) { stuckOn = want; $('stuckBar').hidden = !want; }
+  }
+  $('stuckEnd').addEventListener('click', function () { if (!over) endRun(); });
+  /* items the player can afford right now that would help */
+  function buyable() {
+    var out = [];
+    if (bombs < MAX_BOMBS && hasEmpty() && wallet >= BOMB_PRICE) out.push('hippo');
+    GEM_IDS.forEach(function (g) { if (wallet >= GEMS[g].price) out.push(g); });
+    return out;
+  }
+  /* quick buy straight from the no-moves bar */
+  $('stuckBuy').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-qb]') : null;
+    if (!b || over) return;
+    var g = b.getAttribute('data-qb'), price = itemPrice(g);
+    if (wallet < price) return;
+    wallet -= price; saveWallet();
+    if (g === 'hippo') { if (bombs >= MAX_BOMBS) { wallet += price; saveWallet(); return; } bombs++; bombPulse = performance.now(); saveRun(); }
+    else { inv[g] = (inv[g] | 0) + 1; saveInv(); }
+    SFX.coins(0.5);
+    floats.push({ txt: 'Bought!', sub: '1 ' + ITEM_NAME[g] + ' · ' + price + ' \u{1FA99}', t0: performance.now(), big: true, y: W * 0.3 });
+    updateHud(); stuckEval();
+  });
+  /* pulsing rings round the usable items in the item bar */
+  function drawStuck(now) {
+    var pulse = 0.5 + 0.5 * Math.sin(now / 160);
+    ctx.save(); ctx.lineWidth = 3; ctx.shadowColor = '#fff200'; ctx.shadowBlur = 12;
+    ctx.strokeStyle = 'rgba(255,242,0,' + (0.55 + 0.45 * pulse).toFixed(3) + ')';
+    stuckItems.forEach(function (g) {
+      var k = barSlot(g), cx = W / 5 * k + W / 5 / 2, cy = dTop + dH * 0.5;
+      rrect(W / 5 * k + 3, dTop + 3, W / 5 - 6, dH - 6, cell * 0.3); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function tutCheck(now) {
+    if (now - (stuckEval.t || 0) > 250) { stuckEval.t = now; stuckEval(); }
+    if (tryJob) $('tryBar').hidden = false;
+    if (now - tutLastCheck < 300) return; tutLastCheck = now;
+    if (tut || tryJob || view !== 'game' || over || drag || pz || adPending || adJob || now < busyUntil) return;
+    for (var i = 0; i < TUT_ORDER.length; i++) {
+      var k = TUT_ORDER[i], T = TUTS[k];
+      if (T.stage === stage && !tutSeen[k]) { openTut(k, false); return; }
+    }
+  }
+
+  /* How to play: replay buttons */
+  (function () {
+    var box = $('tutList');
+    TUT_ORDER.forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'line'; b.textContent = TUTS[k].title;
+      b.addEventListener('click', function () { openTut(k, true); });
+      box.appendChild(b);
+    });
+  })();
 
   newGame(true);
   setIcon();
