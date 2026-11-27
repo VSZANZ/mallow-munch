@@ -443,7 +443,9 @@ html body h1.logo .ch:not(.obomb), html body .home-title.logo .ch:not(.obomb), h
   text-shadow: none !important;
 }
 /* Game-screen title: bigger, still, and with a tighter glow so it reads clearly at small size. */
-html body #game h1.logo { font-size: clamp(24px, 7.6vw, 32px) !important; letter-spacing: .03em; }
+html body #game h1.logo { font-size: clamp(19px, 6.3vw, 30px) !important; letter-spacing: .01em; flex: 0 1 auto; }
+#game header .stats { gap: 12px; flex: none; }
+#game header .stat b { font-size: 22px; }
 html body #game h1.logo .ch { animation: none !important; transform: none !important; }
 html body.playing #game h1.logo .ch:not(.obomb), html body #game h1.logo .ch:not(.obomb) {
   background: #ffffff !important; -webkit-background-clip: text !important; background-clip: text !important;
@@ -1808,7 +1810,7 @@ window.SFX = (function () {
              f: ['#ffe0f0', '#ff9fd0', '#ff5fb0', '#ee4a9c', '#ff78bd', '#b82a79'], rim: '#ffffff', ring: '#ffd0e8', fill: 'rgba(255,255,255,.24)' },
     white: { name: 'White diamond', short: 'Cross',  price: 1000, desc: 'Clears 3 rows and 3 columns: the one it lands on and the one either side.',
              f: ['#ffffff', '#eef4ff', '#d4def5', '#dce6fa', '#f8fbff', '#b4c2e2'], rim: '#8fa3d4', ring: '#ffffff', fill: 'rgba(255,255,255,.28)' },
-    tnt:   { name: 'TNT', short: 'Clear all', price: 2000, desc: 'A huge explosion that shakes the screen and clears every ball on the board.',
+    tnt:   { name: 'TNT', short: 'Clear all', price: 2000, desc: 'A huge explosion that shakes the screen and clears every marshmallow on the board.',
              f: [], rim: '#fff', ring: '#ffb347', fill: 'rgba(255,120,40,.30)' }
   };
 
@@ -1898,6 +1900,19 @@ window.SFX = (function () {
     return out;
   }
 
+  /* Shrink the game-screen title if it would run into the coin counters (small phones, large text settings). */
+  function fitTitle() {
+    var t = document.querySelector('#game h1.logo'), st = document.querySelector('#game .stats');
+    if (!t || !st || $('game').hidden) return;
+    t.style.removeProperty('font-size');
+    var chs = t.querySelectorAll('.ch'), last = chs[chs.length - 1];
+    for (var i = 0; i < 30; i++) {
+      if (last.getBoundingClientRect().right <= st.getBoundingClientRect().left - 8) break;
+      var fs = parseFloat(getComputedStyle(t).fontSize) - 1;
+      if (fs < 12) break;
+      t.style.setProperty('font-size', fs + 'px', 'important');
+    }
+  }
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     var chrome = $('head').offsetHeight + $('goal').offsetHeight + $('foot').offsetHeight + 14 * 3 + 24 + 8;
@@ -3408,7 +3423,7 @@ window.SFX = (function () {
     if (v === 'home') { refreshHome(); $('nickShow').textContent = nick.trim(); }
     if (v === 'welcome') setTimeout(function () { try { $('wNick').focus({ preventScroll: true }); } catch (e) {} }, 3600);
     if (v === 'market') { $('shopNote').textContent = ''; renderShop(); }
-    if (v === 'game') { layout(); }
+    if (v === 'game') { layout(); fitTitle(); }
     $('tryBar').hidden = !(v === 'game' && tryJob);
     $('stuckBar').hidden = !(v === 'game' && stuckOn);
     if (v === 'puzzle') sizePuzzle();
@@ -3563,7 +3578,7 @@ window.SFX = (function () {
   function renderShop() {
     var h = '<div class="wallet"><span>Your coins</span><strong>' + wallet + ' 🪙</strong></div>';
     var hb = heldBombs(), full = hb >= MAX_BOMBS;
-    h += '<div class="item"><img src="' + bombURL() + '" width="44" height="44" alt=""><div class="item-t"><strong>Hippo</strong><span>Munches the 8 balls around it. You can hold up to ' + MAX_BOMBS + '.</span><small>You have ' + hb + ' of ' + MAX_BOMBS + '</small></div>' +
+    h += '<div class="item"><img src="' + bombURL() + '" width="44" height="44" alt=""><div class="item-t"><strong>Hippo</strong><span>Munches the 8 marshmallows around it. You can hold up to ' + MAX_BOMBS + '.</span><small>You have ' + hb + ' of ' + MAX_BOMBS + '</small></div>' +
          '<button type="button" class="buy" data-buy="bomb"' + (full || wallet < BOMB_PRICE ? ' disabled' : '') + '>' + (full ? 'Full' : '🪙 ' + BOMB_PRICE) + '</button></div>';
     GEM_IDS.forEach(function (id) {
       var G = GEMS[id];
@@ -3698,7 +3713,7 @@ window.SFX = (function () {
 
   $('again').addEventListener('click', function () { show('home'); });
   $('reset').addEventListener('click', function () { cont = null; saveCont(); clearRun(); newGame(); });
-  window.addEventListener('resize', function () { if (view === 'game') layout(); if (view === 'puzzle') sizePuzzle(); if (view === 'portrait') pvLayout(true); });
+  window.addEventListener('resize', function () { if (view === 'game') { layout(); fitTitle(); } if (view === 'puzzle') sizePuzzle(); if (view === 'portrait') pvLayout(true); });
 
   /* ---------- tutorials ----------
      Animated demos on a copy of the real board (12 x 12, tray and item bar), shown once: making a line (stage 1),
@@ -4231,7 +4246,7 @@ window.SFX = (function () {
   newGame(true);
   setIcon();
   show('home');
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (view === 'game') layout(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (view === 'game') { layout(); fitTitle(); } });
   requestAnimationFrame(loop);
 })();
 </script>
