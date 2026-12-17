@@ -11,8 +11,8 @@ android {
         minSdk 24
         targetSdk 36
         // Raise versionCode by 1 every time you upload a new build to Google Play.
-        versionCode 10
-        versionName '1.1.5'
+        versionCode 11
+        versionName '1.1.6'
 
         // ---- Google AdMob IDs (Mallow Munch, VSZANZ) ------------------------------
         // Real ids. Never tap real ads on your own phone: add it as a test device in
