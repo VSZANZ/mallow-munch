@@ -828,7 +828,7 @@ window.SFX = (function () {
     <h3>Coins</h3>
     <p>Every line you clear earns coins, and clearing several lines with one piece pays a bonus. Coins are saved between games and are spent in the Shop.</p>
     <h3>Bricks and ice</h3>
-    <p>From stage 15 some pieces carry bricks, and from stage 25 some carry ice blocks. They fill a space like any marshmallow, but they take extra hits to remove. Ice cracks on the first line, breaks away on the second to reveal a marshmallow, and clears on the third.</p>
+    <p>From stage 15 some pieces carry bricks, and from stage 30 some carry ice blocks. They fill a space like any marshmallow, but they take extra hits to remove. Ice cracks on the first line, breaks away on the second to reveal a marshmallow, and clears on the third.</p>
     <h3>Game over</h3>
     <p>When none of the three pieces fits, the game ends. Your best run and best stage are kept. After a game you wait 5 minutes for the next one, or watch a short ad to play straight away.</p>
     <h3>Your assets</h3>
@@ -841,7 +841,7 @@ window.SFX = (function () {
     <p>Hippos: you get 5 at the start of each game, and you earn 1 back for every 3 stages you clear (up to 5). You can also buy more in the Shop for 300 coins.</p>
     <p>Diamonds and TNT: buy them in the shop with coins. Blue and pink diamonds cost 400 each, the white diamond costs 1000 and TNT costs 2000. They are kept between games until you use them.</p>
     <h3>Artwork collection</h3>
-    <p>Pick a portrait and each stage you clear places one puzzle piece. After 200 pieces the portrait is unlocked in full colour, you win 500 coins and you choose your next artwork.</p>
+    <p>Pick a portrait and each stage you clear places one puzzle piece. After 40 pieces the portrait is unlocked in full colour, you win 500 coins and you choose your next artwork.</p>
   </div>
   <div class="menu"><button type="button" class="back">Back to home</button></div>
 </main>
@@ -1716,12 +1716,23 @@ window.SFX = (function () {
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- portrait collection ---------- */
-  var PCOLS = 10, PROWS = 20, PS = 40, PTOTAL = 200;
+  var PCOLS = 4, PROWS = 10, PW = 100, PH = 80, PS = 80, PTOTAL = 40;
   var P_LIST = BBArt.list;
-  var coll = { active: null, n: {}, done: [] };
+  var coll = { active: null, n: {}, done: [], pv: 40 };
   try {
     var cj = JSON.parse(localStorage.getItem('ballblastpro-coll') || 'null');
-    if (cj) { coll.active = cj.active || null; coll.n = cj.n || {}; coll.done = cj.done || []; }
+    if (cj) {
+      coll.active = cj.active || null; coll.n = cj.n || {}; coll.done = cj.done || [];
+      if (cj.pv !== 40) {
+        /* Portraits used to have 200 pieces; now 40. Keep each player's share, rounded up, but leave the
+           last piece to be earned in play so finishing a portrait still celebrates as normal. */
+        Object.keys(coll.n).forEach(function (id) {
+          var v = coll.n[id] | 0;
+          if (coll.done.indexOf(id) < 0) coll.n[id] = Math.min(39, Math.ceil(v * 40 / 200));
+        });
+        try { localStorage.setItem('ballblastpro-coll', JSON.stringify(coll)); } catch (e2) {}
+      }
+    }
   } catch (e) {}
   function saveColl() { try { localStorage.setItem('ballblastpro-coll', JSON.stringify(coll)); } catch (e) {} }
   function pInfo(id) { for (var i = 0; i < P_LIST.length; i++) if (P_LIST[i].id === id) return P_LIST[i]; return null; }
@@ -1744,7 +1755,7 @@ window.SFX = (function () {
     return imgMono[id];
   }
 
-  /* jigsaw geometry: 10 columns x 20 rows of 40px pieces on the 400 x 800 picture */
+  /* jigsaw geometry: 4 columns x 10 rows of 100 x 80px pieces on the 400 x 800 picture (PS = tab size) */
   var EH = [], EV = [];
   (function () {
     var r = seeded(777), rr, cc;
@@ -1764,13 +1775,13 @@ window.SFX = (function () {
     c.lineTo(bx, by);
   }
   function piecePath(c, col, row, keep) {
-    var x = col * PS, y = row * PS;
+    var x = col * PW, y = row * PH;
     if (!keep) c.beginPath();
     c.moveTo(x, y);
-    tabEdge(c, x, y, x + PS, y, 0, -1, -EH[row][col]);
-    tabEdge(c, x + PS, y, x + PS, y + PS, 1, 0, EV[row][col + 1]);
-    tabEdge(c, x + PS, y + PS, x, y + PS, 0, 1, EH[row + 1][col]);
-    tabEdge(c, x, y + PS, x, y, -1, 0, -EV[row][col]);
+    tabEdge(c, x, y, x + PW, y, 0, -1, -EH[row][col]);
+    tabEdge(c, x + PW, y, x + PW, y + PH, 1, 0, EV[row][col + 1]);
+    tabEdge(c, x + PW, y + PH, x, y + PH, 0, 1, EH[row + 1][col]);
+    tabEdge(c, x, y + PH, x, y, -1, 0, -EV[row][col]);
     c.closePath();
   }
   var ordCache = {};
@@ -1821,8 +1832,13 @@ window.SFX = (function () {
   }
   /* Coins for lines cleared by one drop: 1 = 10, 2 = 30, 3 = 50, 4 = 100, then +50 per extra line. */
   function lineCoins(n) { return n <= 0 ? 0 : [0, 10, 30, 50, 100][n] || 100 + 50 * (n - 4); }
-  /* Lines needed to clear a stage: 1, 2, 3, 4, then +1 every 4 stages (stage 8 needs 5, stage 20 needs 8), never more than 15. */
-  function linesFor(n) { return n <= 4 ? n : Math.min(15, 4 + Math.floor((n - 4) / 4)); }
+  /* Lines needed to clear a stage: 1, 2, 3, 4, then +1 every 4 stages up to stage 16 (7 lines),
+     then +1 every 6 stages (stage 22 needs 8, stage 28 needs 9), never more than 15. */
+  function linesFor(n) {
+    if (n <= 4) return n;
+    if (n <= 16) return 4 + Math.floor((n - 4) / 4);
+    return Math.min(15, 7 + Math.floor((n - 16) / 6));
+  }
   function goalLabel(n) { var k = linesFor(n); return 'Make ' + k + (k === 1 ? ' line' : ' lines'); }
   function applyStage() {
     $('stageNum').textContent = stage;
@@ -2038,16 +2054,16 @@ window.SFX = (function () {
   }
 
   function canPlace(p) {
+    if (p.hippo) return true; /* a hippo can land on any space, even on a full board */
     for (var r = 0; r <= N - p.h; r++) for (var c = 0; c <= N - p.w; c++) if (fits(p, r, c)) return true;
     return false;
   }
 
-  /* Brick-covered marshmallows: from stage 15, 1 per tray, +1 every 10 stages, at most 3. */
-  function brickCount(st) { return st >= 15 ? Math.min(3, 1 + Math.floor((st - 15) / 10)) : 0; }
+  /* Brick-covered marshmallows: from stage 15, 1 per tray, +1 every 15 stages (2 from stage 30, 3 from 45). */
+  function brickCount(st) { return st >= 15 ? Math.min(3, 1 + Math.floor((st - 15) / 15)) : 0; }
 
-  /* Frozen balls: from stage 15. 15-20: 1 per tray, 21-25: 2, 26-30: 3 ... (+1 every 5 stages). */
-  /* Ice: from stage 25, 1 per tray, +1 every 10 stages, at most 3. */
-  function iceCount(st) { return st >= 25 ? Math.min(3, 1 + Math.floor((st - 25) / 10)) : 0; }
+  /* Ice: from stage 30, 1 per tray, +1 every 15 stages, at most 3. */
+  function iceCount(st) { return st >= 30 ? Math.min(3, 1 + Math.floor((st - 30) / 15)) : 0; }
 
   function hippoPiece() { return { hippo: true, cells: [[0, 0]], w: 1, h: 1, color: 0, born: performance.now(), bricks: {}, ice: {} }; }
 
@@ -2237,7 +2253,7 @@ window.SFX = (function () {
     if (over) return;
     saveRun();
     var stuck = pieces.every(function (x) { return !x || !canPlace(x); });
-    if (!stuck || (bombs > 0 && hasEmpty()) || gemTotal() > 0 || buyable().length) return;
+    if (!stuck || bombs > 0 || gemTotal() > 0 || buyable().length) return;
     endRun();
   }
   /* Game over: save the board so the player can continue later. */
@@ -2360,7 +2376,6 @@ window.SFX = (function () {
     function slam() {
       var tl = { brick: 0, iceCrack: 0, iceBreak: 0 }, t1 = performance.now();
       cells.forEach(function (p) {
-        if (p[0] === r0 && p[1] === c0) return;
         var b = grid[p[0]][p[1]];
         if (b && hitCover(p[0], p[1], b, t1, tl)) covered[p[0] + ',' + p[1]] = true;
       });
@@ -2371,7 +2386,6 @@ window.SFX = (function () {
     function eat() {
       var t2 = performance.now();
       cells.forEach(function (p) {
-        if (p[0] === r0 && p[1] === c0) return;
         if (covered[p[0] + ',' + p[1]]) return;
         var b = grid[p[0]][p[1]];
         if (!b) return;
@@ -2721,7 +2735,7 @@ window.SFX = (function () {
     var cx = drag.px, cy = drag.py - lift;
     var left = cx - p.w * cell / 2, top = cy - p.h * cell / 2;
     var tr = Math.round(top / cell), tc = Math.round(left / cell);
-    var ok = drag.gem ? (tr >= 0 && tc >= 0 && tr < N && tc < N) : fits(p, tr, tc);
+    var ok = (drag.gem || drag.bomb) ? (tr >= 0 && tc >= 0 && tr < N && tc < N) : fits(p, tr, tc);
     return { p: p, left: left, top: top, tr: tr, tc: tc, ok: ok };
   }
 
@@ -3255,7 +3269,7 @@ window.SFX = (function () {
     c.drawImage(pzLayer, 0, 0);
     var col = colorCanvas(pz.id);
     if (pz.k < pz.list.length) {
-      var idx = pz.list[pz.k], pc = idx % PCOLS, pr = Math.floor(idx / PCOLS), cx = pc * PS + PS / 2, cy = pr * PS + PS / 2;
+      var idx = pz.list[pz.k], pc = idx % PCOLS, pr = Math.floor(idx / PCOLS), cx = pc * PW + PW / 2, cy = pr * PH + PH / 2;
       var e = now - pz.t0, dur = RM ? 1 : 1100, p = Math.min(1, Math.max(0, e / dur)), ease = 1 - Math.pow(1 - p, 3);
       var x = 200 + (cx - 200) * ease, y = 930 + (cy - 930) * ease - Math.sin(p * Math.PI) * 70;
       var rot = (1 - ease) * (cx < 200 ? -0.9 : 0.9), sc = 1 + (1 - ease) * 0.9;
@@ -3500,7 +3514,10 @@ window.SFX = (function () {
   /* Rounded candy frame: a glossy, marbled pink and purple tube, drawn once and used as a 9-slice border image. */
   (function buildFrame() {
     try {
-      var S = 90, R = 28, T = 13, cv2 = document.createElement('canvas'); cv2.width = cv2.height = S;
+      var AND = /Android/i.test(navigator.userAgent);
+      /* Android phones have big rounded screen corners that cut a tight frame, so there the frame gets much
+         rounder corners (about 37px) while the tube keeps the same 15px thickness. */
+      var S = AND ? 180 : 90, R = AND ? 56 : 28, T = AND ? 22 : 13, SL = AND ? 60 : 30, cv2 = document.createElement('canvas'); cv2.width = cv2.height = S;
       var x2 = cv2.getContext('2d'), im = x2.createImageData(S, S), d = im.data, px, py;
       function dist(x, y) { // distance inside the outer rounded rect (negative = outside)
         var cx = Math.min(Math.max(x, R), S - R), cy = Math.min(Math.max(y, R), S - R);
@@ -3514,7 +3531,7 @@ window.SFX = (function () {
         var dep = dist(px + 0.5, py + 0.5), i = (py * S + px) * 4;
         if (dep < 0 || dep > T) continue;
         var t = dep / T, along = (px < R && py < R) || (px >= S - R && py < R) || (px < R && py >= S - R) || (px >= S - R && py >= S - R) ? (px + py) : (py < R || py >= S - R ? px : py);
-        var sw = Math.sin(along / 30 * 6.2832 * 2 + t * 3) * 0.5 + 0.5, sw2 = Math.sin(along / 30 * 6.2832 + t * 5 + 1.3) * 0.5 + 0.5;
+        var sw = Math.sin(along / SL * 6.2832 * 2 + t * 3) * 0.5 + 0.5, sw2 = Math.sin(along / SL * 6.2832 + t * 5 + 1.3) * 0.5 + 0.5;
         // cross-section: light outer rim, bright body, purple inner shade (gives the tube its round look)
         var col = t < 0.18 ? mixc(WHITE, HOT, t / 0.18) : t < 0.55 ? mixc(HOT, PINK, (t - 0.18) / 0.37) : mixc(PINK, DEEP, (t - 0.55) / 0.45);
         // marbled swirls of purple and white across the body
@@ -3527,8 +3544,9 @@ window.SFX = (function () {
       }
       x2.putImageData(im, 0, 0);
       var f = $('frame');
-      f.style.borderImage = 'url(' + cv2.toDataURL() + ') 30 round';
-      f.style.borderImageWidth = '15px';
+      f.style.borderImage = 'url(' + cv2.toDataURL() + ') ' + SL + ' round';
+      f.style.borderImageWidth = AND ? '40px' : '15px';
+      if (AND) { f.style.inset = '4px'; document.documentElement.classList.add('android'); }
     } catch (e) {}
   })();
 
@@ -3871,8 +3889,8 @@ window.SFX = (function () {
     white:    { stage: 5,  try: 1, gift: 'white', title: 'White diamond', tag: 'New item', text: 'The white diamond clears 3 rows and 3 columns at once: the ones it lands on and the ones either side.', done: 'Cross cleared!' },
     tnt:      { stage: 6,  try: 1, gift: 'tnt', title: 'TNT', tag: 'New item', text: 'Drop TNT anywhere and the whole board blows away. Save it for when you are stuck!', done: 'Board cleared!' },
     brick:    { stage: 15, title: 'Bricks', tag: 'New block', text: 'From now on some pieces carry bricks. A line cracks the brick off and leaves the marshmallow. Clear its line again to pop it.', done: 'Brick cracked!' },
-    ice:      { stage: 25, title: 'Ice blocks', tag: 'New block', text: 'Ice takes 3 lines. The first cracks it, the second breaks the ice off, and the third pops the marshmallow inside.', done: 'Ice cracked!' },
-    portrait: { title: 'Collect the artwork', tag: 'Your goal', text: 'Pick a picture to collect. Every stage you clear adds one puzzle piece. Finish all 200 pieces to unlock it in full colour and win 500 coins!' }
+    ice:      { stage: 30, title: 'Ice blocks', tag: 'New block', text: 'Ice takes 3 lines. The first cracks it, the second breaks the ice off, and the third pops the marshmallow inside.', done: 'Ice cracked!' },
+    portrait: { title: 'Collect the artwork', tag: 'Your goal', text: 'Pick a picture to collect. Every stage you clear adds one puzzle piece. Finish all 40 pieces to unlock it in full colour and win 500 coins!' }
   };
   var TUT_ORDER = ['portrait', 'line', 'hippo', 'blue', 'pink', 'white', 'tnt', 'brick', 'ice'];
   var ITEM_NAME = { hippo: 'hippo', blue: 'blue diamond', pink: 'pink diamond', white: 'white diamond', tnt: 'TNT' };
@@ -4088,13 +4106,13 @@ window.SFX = (function () {
     if (t > 4.4) { c.save(); c.globalAlpha = Math.min(1, (t - 4.4) / 0.8); c.drawImage(colorCanvas(id), px, py, pw, ph); c.restore(); }
     c.strokeStyle = '#00f0ff'; c.lineWidth = 2; c.strokeRect(px, py, pw, ph);
     if (t < 4.4) {
-      var k = (t % 0.42) / 0.42, idx = pieceOrder(id)[n] || 0, tx = px + ((idx % PCOLS) + 0.5) * PS * pw / BBArt.W, ty = py + (Math.floor(idx / PCOLS) + 0.5) * PS * ph / BBArt.H;
+      var k = (t % 0.42) / 0.42, idx = pieceOrder(id)[n] || 0, tx = px + ((idx % PCOLS) + 0.5) * PW * pw / BBArt.W, ty = py + (Math.floor(idx / PCOLS) + 0.5) * PH * ph / BBArt.H;
       var fx = lerp(TW / 2, tx, ease(k)), fy = lerp(TH, ty, ease(k));
       c.save(); c.fillStyle = '#ffffff'; c.shadowColor = '#ff3df2'; c.shadowBlur = 8; c.fillRect(fx - 7, fy - 7, 14, 14); c.restore();
       tutCaption(c, 'Stage ' + (n + 1) + ' cleared = 1 piece', TW / 2, TH - 36, false);
     } else {
       tutCaption(c, 'Unlocked!', TW / 2, ph / 2, true);
-      tutCaption(c, '200 pieces = full colour + 500 coins', TW / 2, TH - 36, false, TW - 10);
+      tutCaption(c, '40 pieces = full colour + 500 coins', TW / 2, TH - 36, false, TW - 10);
     }
   }
 
@@ -4308,7 +4326,7 @@ window.SFX = (function () {
   function stuckEval() {
     var want = false, items = [];
     if (view === 'game' && !over && !tut && !tryJob && pieces && pieces.every(function (x) { return !x || !canPlace(x); })) {
-      if (bombs > 0 && hasEmpty()) items.push('hippo');
+      if (bombs > 0) items.push('hippo');
       GEM_IDS.forEach(function (g) { if (inv[g] > 0) items.push(g); });
       want = items.length > 0;
     }
@@ -4335,7 +4353,7 @@ window.SFX = (function () {
   /* items the player can afford right now that would help */
   function buyable() {
     var out = [];
-    if (bombs < MAX_BOMBS && hasEmpty() && wallet >= BOMB_PRICE) out.push('hippo');
+    if (bombs < MAX_BOMBS && wallet >= BOMB_PRICE) out.push('hippo');
     GEM_IDS.forEach(function (g) { if (wallet >= GEMS[g].price) out.push(g); });
     return out;
   }
